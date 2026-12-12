@@ -15,3 +15,239 @@
 @import url("./chemistry-desktop-quiz-layout.css?v=20260817-chem-desktop-split1");
 @import url("./earth-science-desktop-quiz-layout.css?v=20260817-earth-desktop-split1");
 @import url("./strict-mobile-quiz-layout.css?v=20260818-strict-mobile-zones1");
+
+/* Night courtyard, hanji question slip and ink controls. */
+body.jar-game-page { background: #102521; }
+#ui-gameApp {
+  --paper: #faf5e7;
+  --ink: #193e35;
+  --seal: #af432b;
+  --water: #83dfcf;
+  --rule: #ffffff24;
+  --pine: #193630;
+  background: #102521 !important;
+  font-variant-numeric: tabular-nums;
+}
+#ui-gameApp .jar-game-header {
+  background: var(--ink); border-color: var(--rule); box-shadow:none;
+}
+#ui-gameApp .header-title strong { color: var(--paper); }
+#ui-gameApp .header-title small { color: #edce94; }
+#ui-gameApp button { touch-action: manipulation; }
+#ui-gameApp .header-button {
+  background: transparent; box-shadow:none; border:1px solid var(--rule); color:var(--paper); border-radius:9px;
+}
+#ui-gameApp button:focus-visible, #exitDialog button:focus-visible {
+  outline: 3px solid #f4b958; outline-offset: -3px;
+}
+#ui-gameApp .difficulty-badge {
+  background: transparent; color: #efdaac; border-color: #efdaac70; border-radius:6px;
+}
+#ui-gameApp .game-hud {
+  gap:0; border:1px solid var(--rule); background:var(--pine); border-radius:12px; box-shadow:none;
+}
+#ui-gameApp .game-hud .hud-card {
+  display:grid; justify-content:center; justify-items:center; align-content:center; gap:2px;
+  background:transparent; border:none; border-radius:0; box-shadow:none; padding:3px;
+}
+#ui-gameApp .hud-card + .hud-card { border-left:1px solid var(--rule); }
+#ui-gameApp .hud-card small { color:#cedbd2; white-space:nowrap; font-weight:600; }
+#ui-gameApp .hud-card strong { white-space:nowrap; line-height:1.1; }
+#ui-gameApp .hud-water strong { color:var(--water); }
+#ui-gameApp .game-stage { border-radius:13px; border-color:#b89e6c70; box-shadow:none; }
+#ui-gameApp .scene-question-bubble {
+  background: var(--paper) !important; color:var(--ink); border-color:#ceb887;
+  box-shadow: none; border-radius:12px;
+}
+#ui-gameApp .scene-question-bubble::after { display:none; }
+#ui-gameApp #questionText {
+  color:#18352f; text-shadow:none; letter-spacing:-.025em;
+}
+#ui-gameApp .scene-question-bubble .question-progress-line,
+#ui-gameApp .scene-question-bubble .desktop-timer,
+#ui-gameApp .scene-question-bubble .question-meta p,
+#ui-gameApp .scene-question-bubble .subject-question-source { color:#485e53; }
+#ui-gameApp .question-progress-line .track,
+#ui-gameApp .scene-question-bubble .timer-track { background:#dedccd; }
+#ui-gameApp #timeBar { background:#267e72; }
+#ui-gameApp[data-urgent] #timeBar { background:var(--seal); }
+#ui-gameApp[data-urgent] .hud-time strong { color:#ffa88c; }
+#ui-gameApp #stageProgress { background:var(--subject-accent-dark); }
+#ui-gameApp .scene-question-bubble .question-type {
+  background:transparent; color:var(--seal); border:1px solid #af432b77; border-radius:4px;
+}
+#ui-gameApp #startOverlay.game-start-countdown {
+  background:var(--ink) !important; border-color:#e0c093;
+}
+#ui-gameApp #startOverlay .game-start-countdown-number {
+  font-family:Georgia,"Batang",serif; color:#f8d894; text-shadow:none;
+}
+#ui-gameApp :is(.training-progress,.fever-panel) {
+  background:var(--pine); border-color:var(--rule); border-radius:10px; box-shadow:none;
+}
+#ui-gameApp .fever-track i { background:#efbf68; }
+#ui-gameApp .question-answer-card {
+  background:var(--paper); color:var(--ink); border:0; border-radius:12px; box-shadow:none;
+}
+#ui-gameApp #feedback {
+  height:auto; background:#e9e7d9; color:#43544d !important; border:0;
+  font-weight:650; text-align:center; border-radius:7px;
+}
+#ui-gameApp #feedback.correct { background:#d6ebdb; color:#175437 !important; }
+#ui-gameApp #feedback.wrong { background:#f6dfd7; color:#8f321e !important; }
+#ui-gameApp #answerInput {
+  color:#14322a; background:#fffdf4; border:1px solid #b4b8a6; border-radius:8px;
+}
+#ui-gameApp #answerInput:focus { border-color:#247c69; box-shadow:0 0 0 3px #247c692b; }
+#ui-gameApp #submitButton, #ui-gameApp #resumePlay {
+  color:white; background:var(--seal); border:none; border-radius:8px; box-shadow:none;
+}
+#ui-gameApp #resumePlay { font-weight:800; padding:12px 26px; margin-top:7px; }
+#ui-gameApp #ui-choiceOptions button {
+  background:#fffdf5; color:var(--ink); border:1px solid #c3c5b4; border-radius:8px;
+}
+#ui-gameApp #ui-choiceOptions button:is(:hover,:focus-visible) {
+  background:#e1efe6; border-color:#267e72; outline-color:#267e72;
+}
+#exitDialog { color:var(--ink,#193e35); background:#faf5e7; border:1px solid #decba1; border-radius:15px; }
+#exitDialog :is(h2,p) {color:#193e35;}
+#exitDialog .eyebrow { color:#af432b; }
+#exitDialog button { min-height:46px; border:0; border-radius:8px; }
+#exitDialog #continueButton { background:#193e35; color:white; }
+#exitDialog #confirmHomeButton { background:#f1e5d6; color:#8d3724; }
+@media (min-width:901px) and (pointer:fine) {
+  #ui-gameApp #ui-focusButton::before { content:"가+"; font-size:16px; }
+  #ui-gameApp #ui-focusButton[aria-pressed="true"]::before { content:"가−"; }
+  #ui-gameApp .header-button:hover { background:#ffffff15; }
+  #ui-gameApp .hud-card small { font-size:12px; }
+  #ui-gameApp .hud-card strong { font-size:clamp(18px,1.65vw,26px); }
+  #ui-gameApp .hud-card { min-height:64px; }
+  #ui-gameApp #feedback { font-size:13px; line-height:1.4; padding:8px; min-height:34px; margin:0; }
+  #ui-gameApp #submitButton::after { content:" ↵"; font-size:17px; }
+  #ui-gameApp #submitButton:hover { background:#95371f; }
+  #ui-gameApp .question-type, #ui-gameApp .question-progress-line,
+  #ui-gameApp .question-meta p { font-size:12px; }
+  #ui-gameApp .question-card { padding:16px; gap:12px; border-radius:12px; }
+  #ui-gameApp .training-progress :is(dt,span), #ui-gameApp .fever-panel small {font-size:11px;color:#cedbd2}
+  #ui-gameApp .training-progress dd { font-size:16px; }
+  #ui-gameApp .question-panel { overflow-y:auto; scrollbar-width:thin; }
+  #ui-gameApp:not([data-desktop-quiz-layout]) .scene-question-bubble { top:20px; }
+  #ui-gameApp:not([data-desktop-quiz-layout]) .game-stage {background:#142c28 !important;}
+  #ui-gameApp:not([data-desktop-quiz-layout]) .question-panel { grid-template-rows:auto auto auto; align-content:start; }
+  #ui-gameApp:not([data-desktop-quiz-layout]) .question-answer-card {grid-template-rows:auto auto; min-height:0;}
+  #ui-gameApp[data-training-id="metal_reactivity"] #ui-choiceOptions button::before {content:attr(data-choice-key);font-size:12px;line-height:20px;min-width:22px;border:1px solid #a5b2a3;border-radius:5px;margin-right:8px;}
+  #ui-gameApp.is-quiz-focus #questionText[data-presentation="text"] {
+    font-size:clamp(22px,2vw,36px) !important; max-height:none; overflow:visible;
+  }
+  #ui-gameApp.is-quiz-focus[data-training-id="atomic_number"] #questionText { font-size:72px !important; }
+  html[data-subject] #ui-gameApp[data-desktop-quiz-layout="split"] .jar-game-layout {gap:16px 24px;}
+  html[data-subject] #ui-gameApp[data-desktop-quiz-layout="split"] .question-panel {max-height:calc(100dvh - 178px);}
+  html[data-subject] #ui-gameApp[data-desktop-quiz-layout="split"] .scene-question-bubble {
+    border-radius:12px; padding:14px 16px; 
+  }
+  html[data-subject] #ui-gameApp[data-desktop-quiz-layout="split"] .question-answer-card {
+    border-radius:12px; padding:16px; grid-template-rows:auto auto;
+  }
+  #ui-gameApp .fever-panel { display:grid; grid-template-columns:auto 1fr; align-items:center; gap:12px; }
+  #ui-gameApp .fever-copy {gap:10px;}
+  #ui-gameApp .fever-track {margin:0;}
+  #ui-gameApp .fever-panel small {grid-column:1/-1; margin:0;}
+}
+@media (max-width:900px), (pointer:coarse) {
+  #ui-gameApp .jar-game-header {gap:4px; padding-inline:6px; grid-template-columns:38px minmax(0,1fr) auto;}
+  #ui-gameApp .header-button {width:38px;height:38px; border-color:transparent;}
+  #ui-gameApp .header-status {gap:0;}
+  #ui-gameApp .header-title strong {font-size:13px !important;}
+  #ui-gameApp .hud-card small {font-size:10px !important;display:block; color:#cddbd4 !important;}
+  #ui-gameApp .hud-card strong {font-size:15px !important;}
+  #ui-gameApp[data-strict-quiz-layout] .strict-mobile-question-slot { background:var(--paper); border:none; border-radius:11px;}
+  #ui-gameApp[data-strict-quiz-layout] .strict-mobile-question-slot .question-progress-line {color:#405349 !important; font-size:11px !important;}
+  #ui-gameApp .scene-question-bubble .question-type {font-size:11px !important;}
+  #ui-gameApp[data-strict-quiz-layout] .question-panel .question-answer-card {
+    background:transparent; padding:0; gap:5px;
+  }
+  #ui-gameApp[data-strict-quiz-layout] #feedback {
+    grid-row:1; font-size:12px !important; line-height:16px !important; padding:4px; min-height:24px;
+  }
+  #ui-gameApp[data-strict-quiz-layout] .question-panel:not(.has-mobile-keypad) #feedback { grid-row:auto; }
+  #ui-gameApp #ui-mobileKeypad { background:transparent; border:none; padding:0; box-shadow:none; border-radius:0; }
+  #ui-gameApp #ui-mobileKeypad button {
+    min-height:0 !important; height:100% !important;
+    background:#274a41 !important; color:var(--paper) !important; border:1px solid #ffffff26 !important;
+    box-shadow:none !important; border-radius:8px !important;
+  }
+  #ui-gameApp #ui-mobileKeypad .keypad-key {font-size:clamp(15px,4.5vw,20px) !important;}
+  #ui-gameApp #ui-mobileKeypad .keypad-confirm {background:var(--seal) !important;color:#fff !important;}
+  #ui-gameApp #ui-mobileKeypad .keypad-clear {background:#34433c !important; color:#f4d2a4 !important;}
+  #ui-gameApp #ui-mobileKeypad button:active:not(:disabled) { background:#417b69 !important; transform:translateY(1px); }
+  #ui-gameApp #ui-mobileKeypad .keypad-display-row {grid-template-columns:minmax(0,1fr) auto; height:100% !important;}
+  #ui-gameApp #ui-mobileKeypad .keypad-display {height:100% !important;}
+  #ui-gameApp #ui-mobileKeypad .keypad-display {background:var(--paper);color:var(--ink);border:none;}
+  #ui-gameApp #ui-mobileKeypad .keypad-modifiers {display:flex; gap:4px;}
+  #ui-gameApp #ui-mobileKeypad .keypad-modifier {width:clamp(36px,11vw,50px);min-width:0;font-size:17px !important;}
+  #ui-gameApp #ui-mobileKeypad .keypad-keys.is-choice {grid-auto-rows:minmax(0,1fr) !important; gap:6px;}
+  #ui-gameApp #ui-mobileKeypad .keypad-keys.is-choice .keypad-choice {height:100%;white-space:normal;}
+  #ui-gameApp #ui-mobileKeypad .keypad-keys.is-formula {grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);}
+  #ui-gameApp.is-quiz-focus[data-strict-quiz-layout] .jar-game-layout {
+    grid-template-columns:minmax(0,1fr) !important;
+    grid-template-areas:"hud" "strict-question" "scene" "question" !important;
+    grid-template-rows:36px minmax(0,2fr) 0 minmax(0,3fr) !important;
+  }
+  #ui-gameApp.is-quiz-focus .game-hud {visibility:visible; height:36px; }
+  #ui-gameApp.is-quiz-focus #questionText[data-presentation="text"] {font-size:clamp(20px,6.5vw,34px) !important;overflow-y:auto;}
+  #ui-gameApp.is-quiz-focus[data-training-id="atomic_number"] #questionText {font-size:56px !important;}
+}
+@media (prefers-reduced-motion:reduce) {
+  #ui-gameApp #startOverlay .game-start-countdown-number, #ui-gameApp button {transition:none !important;animation:none !important;}
+}
+
+#ui-gameApp #ui-pausedCurtain {
+  position:fixed; inset:var(--game-header-height) 0 0; z-index:38;
+  background:#102521c7; color:var(--paper); visibility:hidden;
+}
+#ui-gameApp[data-quiz-paused]:not(.is-opening-countdown) #ui-pausedCurtain {
+  visibility:visible; opacity:1; pointer-events:auto;
+}
+@media (max-width:900px), (pointer:coarse) {
+  #ui-gameApp .jar-game-layout {background:#102521 !important;}
+  #ui-gameApp .scene-question-zone {pointer-events:auto;}
+  #ui-gameApp .question-answer-card #feedback { margin:0 !important; }
+  #ui-gameApp .question-answer-card #ui-mobileKeypad {padding:0 !important;}
+  #ui-gameApp .question-answer-card .keypad-clear::after { content:"전체 삭제" !important; font-size:13px !important; }
+  #ui-gameApp .question-answer-card .keypad-confirm {font-size:15px !important;}
+  #ui-gameApp .question-answer-card .keypad-display {font-size:16px !important;}
+  #ui-gameApp .game-hud .hud-card {height:100% !important;}
+  #ui-gameApp .question-panel .fever-panel {padding:2px 6px !important;}
+  #ui-gameApp .fever-copy {font-size:10px !important;}
+  #ui-gameApp .question-panel .fever-track {margin:2px 0 0 !important;}
+  #ui-gameApp .jar-game-layout :is(.scene-panel,.game-stage) {height:100% !important;}
+  #ui-gameApp[data-strict-quiz-layout]:not(.is-quiz-focus) .strict-mobile-question-slot #questionText {
+    overflow-y:auto !important; align-items:safe center;
+  }
+}
+@media (max-height:590px) and (orientation:landscape) {
+  #ui-gameApp[data-training-id="atomic_number"] #questionText { font-size:34px !important; }
+  #ui-gameApp[data-strict-quiz-layout] .game-hud .hud-card strong {font-size:20px !important;}
+}
+@media (max-height:590px) and (orientation:portrait) {
+  #ui-gameApp[data-strict-quiz-layout] .game-hud .hud-card small {font-size:9px !important;}
+  #ui-gameApp[data-strict-quiz-layout] .game-hud .hud-card strong {font-size:13px !important;}
+}
+
+@media (max-width:900px), (pointer:coarse) {
+  #ui-gameApp #ui-mobileKeypad:has(.is-numeric) {
+    grid-template-rows:clamp(30px,5dvh,43px) minmax(0,1fr) !important;
+    row-gap:5px !important;
+  }
+  #ui-gameApp #ui-mobileKeypad:has(.is-numeric) :is(.keypad-display-row,.keypad-display) {
+    min-height:0 !important; max-height:none !important; padding-block:0 !important;
+  }
+}
+@media (max-width:900px) and (orientation:landscape) {
+  #ui-gameApp.is-quiz-focus[data-strict-quiz-layout] .jar-game-layout {
+    grid-template-columns:minmax(0,1fr) minmax(280px,1fr) !important;
+    grid-template-areas:"hud question" "strict-question question" !important;
+    grid-template-rows:42px minmax(0,1fr) !important;
+  }
+  #ui-gameApp.is-quiz-focus .scene-panel { display:none !important; }
+}

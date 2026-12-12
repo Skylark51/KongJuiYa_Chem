@@ -7,14 +7,66 @@ export const SCENE_FEEDBACK_DURATION_MS = Object.freeze({
   wrong: 680,
   timeout: 820
 });
-const POUR_CHARACTER_FRAMES = [2, 2, 3, 3, 4, 4, 5, 5, 5, 6, 6];
-const BLUE_SCHOLAR_CORRECT_FRAMES = Array.from({ length: 15 }, (_, index) => index);
-const CLASSIC_RED_CORRECT_FRAMES = Array.from({ length: 30 }, (_, index) => index);
-const BLUE_SCHOLAR_FEVER_FRAMES = Array.from({ length: 10 }, (_, index) => index + 15);
-const BLUE_SCHOLAR_IDLE_FRAMES = [0, 1, 0];
-const BLUE_SCHOLAR_WRONG_FRAMES = [0];
-const POUR_STREAM_FRAMES = [1, 2, 3, 4, 5, 6, 7];
-const POUR_SPLASH_FRAMES = [1, 2, 3, 4, 5];
+// Frame numbers refer to complete poses, never independently rotated limbs.
+// Each track holds the pouring pose until the final drop leaves the bowl.
+const TRACKS = {
+  underlayer: {
+    rest: 0, glance: 1, wrong: 14, timeout: 1, cheer: 15,
+    poses: [[0,0],[135,8],[285,9],[445,10],[1080,11],[1340,0]],
+    pour: 460, settle: 1070
+  },
+  "classic-red": {
+    rest: 29, glance: 24, wrong: 25, timeout: 29, cheer: 1,
+    poses: [[0,29],[155,23],[305,18],[470,0],[720,2],[1050,1],[1240,18],[1410,26]],
+    pour: 500, settle: 1090
+  },
+  "blue-scholar": {
+    rest: 0, glance: 2, wrong: 1, timeout: 0, cheer: 8,
+    poses: [[0,0],[165,3],[335,6],[520,9],[755,10],[1080,8],[1250,5],[1420,2]],
+    pour: 550, settle: 1100
+  },
+  "field-work": {
+    rest: 0, glance: 1, wrong: 7, timeout: 1, cheer: 4,
+    poses: [[0,0],[165,2],[340,3],[525,4],[1070,3],[1250,2],[1430,6]],
+    pour: 540, settle: 1080
+  },
+  "night-court": {
+    rest: 0, glance: 1, wrong: 7, timeout: 1, cheer: 4,
+    poses: [[0,0],[190,2],[375,3],[570,4],[1100,3],[1280,2],[1440,6]],
+    pour: 590, settle: 1120
+  },
+  ragged: {
+    rest: 0, glance: 1, wrong: 7, timeout: 7, cheer: 4,
+    poses: [[0,0],[160,2],[310,4],[460,5],[1080,4],[1260,3],[1430,6]],
+    pour: 470, settle: 1060
+  }
+};
+// Whole-pose beats start only after the stream and splash have settled.
+// Underlayer 16 mirrors the one-legged cheer, changing the supporting foot.
+const POUR_END_MS = 1590;
+const DANCES = {
+  underlayer: {
+    short: [[0,17],[.17,15],[.36,18],[.55,19],[.69,17],[.82,20]],
+    long: [[0,17],[.12,15],[.25,18],[.39,19],[.5,6],[.61,16],[.75,17],[.86,20]]
+  },
+  "field-work": {
+    short: [[0,5],[.17,7],[.36,2],[.54,3],[.7,4],[.86,6]],
+    long: [[0,5],[.12,7],[.26,1],[.38,2],[.5,3],[.63,4],[.76,6],[.88,7]]
+  },
+  "blue-scholar": {
+    short: [[0,1],[.16,4],[.31,7],[.46,10],[.67,6],[.84,3]],
+    long: [[0,2],[.12,6],[.25,9],[.39,7],[.51,3],[.63,7],[.76,10],[.89,4]]
+  },
+  "classic-red": {
+    short: [[0,27],[.17,23],[.34,18],[.56,21],[.72,26],[.87,29]],
+    long: [[0,27],[.11,22],[.23,18],[.38,22],[.5,28],[.63,22],[.75,18],[.9,25]]
+  },
+  ragged: {
+    short: [[0,2],[.18,4],[.4,6],[.55,0],[.7,5],[.87,6]],
+    long: [[0,2],[.12,3],[.25,5],[.39,6],[.52,1],[.64,3],[.75,5],[.89,6]]
+  }
+};
+
 const LEAK_FRAMES = [0, 1, 2, 3, 4, 5, 6, 7];
 
 const EVENT_TO_STATE = Object.freeze({
@@ -61,7 +113,7 @@ export class LayeredSceneStateController {
     for (const [eventName, state] of Object.entries(EVENT_TO_STATE)) {
       const handler = event => {
         const detail = event?.detail || {};
-        if (eventName === "question:changed" && TRANSIENT_FEEDBACK_STATES.has(this.state)) {
+        if ((eventName === "question:changed" && TRANSIENT_FEEDBACK_STATES.has(this.state)) || (eventName === "fever:start" && this.state === "correct")) {
           this.syncWater(detail);
           return;
         }
@@ -137,78 +189,81 @@ export class LayeredSceneStateController {
     this.playSequence("waterLeak", sequence, energetic ? 760 : 1120, { loop: true, hold: true });
   }
 
-  isReferencePour30f() {
-    return ["classic-red", "blue-scholar"].includes(this.renderer.getKongjwiOutfit?.());
+  track() {
+    return TRACKS[this.renderer.getKongjwiOutfit?.()] || TRACKS.underlayer;
+  }
+
+  pose(frame) {
+    this.renderer.setFrame("kongjwi", frame);
+  }
+
+  celebrate(extended, hold) {
+    const outfit = this.renderer.getKongjwiOutfit?.() || "underlayer";
+    const dance = DANCES[outfit] || DANCES["field-work"];
+    const duration = extended ? 3400 : 2200;
+    const beats = extended ? dance.long : dance.short;
+    this.renderer.playDance?.(duration);
+    for (const [phase, frame] of beats) {
+      this.schedule(() => this.pose(frame), Math.round(phase * duration));
+    }
+    if (hold) {
+      this.schedule(() => this.pose(this.track().cheer), duration);
+    } else {
+      // Only the illustration lingers. The next answer can interrupt immediately.
+      this.schedule(() => this.apply("question"), duration);
+    }
   }
 
   playCorrectFeedback(detail = {}, { hold = false } = {}) {
-    const sequences = this.manifest.frames?.sequences || {};
-    const plan = sequences.answerCorrect || {};
-    const courtMode = isCourtServantMode();
-
-    const referencePour = this.isReferencePour30f();
-    const classicRed = this.renderer.getKongjwiOutfit?.() === "classic-red";
-    this.renderer.setFlowPhase("prepare");
-    this.schedule(() => this.renderer.setFlowPhase("pour"), referencePour ? 610 : 400);
-    this.schedule(() => this.renderer.setFlowPhase("settle"), referencePour ? 1120 : 1040);
-    if (!hold) this.schedule(() => this.renderer.setFlowPhase("idle"), 1320);
-
-    if (courtMode) {
-      playCourtServantPour();
-      this.playSequence(
-        "kongjwi",
-        plan.nightCourtKongjwiTimeline || plan.kongjwiTimeline || POUR_CHARACTER_FRAMES,
-        1320,
-        { hold }
-      );
-      this.renderer.setFrame("tool", 0);
-      this.playSequence("waterStream", plan.waterStream || POUR_STREAM_FRAMES, 650, { delay: 410, hold });
-      this.playSequence("waterSplash", plan.waterSplash || POUR_SPLASH_FRAMES, 520, { delay: 540, hold });
-      this.startLeakLoop({ energetic: true });
-      return;
-    }
-
+    const plan = this.track();
+    const reduced = reducedMotionRequested();
+    const win = hold || Number(detail.combo || detail.streak || 0) >= 3;
     resetCourtServantPour();
-    if (referencePour) {
-      this.playSequence("kongjwi", classicRed ? CLASSIC_RED_CORRECT_FRAMES : BLUE_SCHOLAR_CORRECT_FRAMES, 1360, { hold });
-      this.renderer.setFrame("tool", 0);
-      this.playSequence("waterStream", plan.waterStream || POUR_STREAM_FRAMES, 560, { delay: 610, hold });
-      this.playSequence("waterSplash", plan.waterSplash || POUR_SPLASH_FRAMES, 430, { delay: 735, hold });
-      this.startLeakLoop({ energetic: true });
+    if (reduced) {
+      this.pose(plan.rest);
+      this.renderer.setFlowPhase("settle");
+      this.schedule(() => this.renderer.setFlowPhase("idle"), 500);
+      if (!hold) this.schedule(() => this.apply("question"), SCENE_FEEDBACK_DURATION_MS.correct);
       return;
     }
-    this.playSequence("kongjwi", plan.kongjwiTimeline || POUR_CHARACTER_FRAMES, 1320, { hold });
-    this.playSequence("tool", plan.toolTimeline || POUR_CHARACTER_FRAMES, 1320, { hold });
-    this.playSequence("waterStream", plan.waterStream || POUR_STREAM_FRAMES, 650, { delay: 410, hold });
-    this.playSequence("waterSplash", plan.waterSplash || POUR_SPLASH_FRAMES, 520, { delay: 540, hold });
+    if (isCourtServantMode()) playCourtServantPour();
+    this.renderer.setFlowPhase("prepare");
+    this.renderer.playFootwork?.(win);
+    for (const [ms, frame] of plan.poses) {
+      this.schedule(() => this.pose(frame), ms);
+    }
+    this.schedule(() => this.renderer.setFlowPhase("pour"), plan.pour);
+    this.schedule(() => this.renderer.setFlowPhase("settle"), plan.settle);
+    this.schedule(() => this.renderer.setFlowPhase("idle"), 1370);
+    this.schedule(() => this.celebrate(win, hold), POUR_END_MS);
     this.startLeakLoop({ energetic: true });
   }
 
   apply(nextState, detail = {}) {
     if (this.disposed) return;
     this.clearTimers();
+    this.renderer.stopFootwork?.();
     this.state = nextState;
     this.renderer.setState(nextState);
     this.renderer.setFlowPhase("idle");
     this.syncWater(detail);
 
-    const sequences = this.manifest.frames?.sequences || {};
+    const plan = this.track();
+    const reduced = reducedMotionRequested();
+    this.pose(plan.rest);
     switch (nextState) {
       case "idle":
       case "resume":
         resetCourtServantPour();
         this.wrongStreak = 0;
         this.renderer.setExpression("default");
-        this.playSequence("kongjwi", this.isReferencePour30f() ? BLUE_SCHOLAR_IDLE_FRAMES : (sequences.idle?.kongjwi || [0, 1, 0]), 1800, { loop: true });
-        this.playSequence("tool", [0, 1, 0], 1800, { loop: true });
+        if (!reduced) this.playSequence("kongjwi", [plan.rest, plan.rest, plan.glance, plan.rest], 3600, { loop:true, hold:true });
         this.startLeakLoop();
         break;
 
       case "question":
         resetCourtServantPour();
         this.renderer.setExpression("idle-blink");
-        this.playSequence("kongjwi", this.isReferencePour30f() ? BLUE_SCHOLAR_IDLE_FRAMES : [0, 1, 0], 620);
-        this.playSequence("tool", [0, 1, 0], 620);
         this.startLeakLoop();
         this.schedule(() => this.renderer.setExpression("default"), 680);
         break;
@@ -218,7 +273,6 @@ export class LayeredSceneStateController {
         const combo = Number(detail.combo || detail.streak || 0);
         this.renderer.setExpression(combo >= 3 ? "combo" : "correct");
         this.playCorrectFeedback(detail);
-        this.schedule(() => this.apply("question"), SCENE_FEEDBACK_DURATION_MS.correct);
         break;
       }
 
@@ -228,8 +282,7 @@ export class LayeredSceneStateController {
         this.renderer.setExpression(
           this.wrongStreak >= 3 ? "rage" : this.wrongStreak === 2 ? "angry" : "wrong"
         );
-        this.playSequence("kongjwi", this.isReferencePour30f() ? BLUE_SCHOLAR_WRONG_FRAMES : (sequences.answerWrong?.kongjwi || [7]), 560, { hold: true });
-        this.playSequence("tool", [7], 560, { hold: true });
+        if (!reduced) this.pose(nextState === "timeout" ? plan.timeout : plan.wrong);
         this.startLeakLoop({ energetic: true });
         this.schedule(() => this.apply("question"), SCENE_FEEDBACK_DURATION_MS.wrong);
         break;
@@ -238,8 +291,7 @@ export class LayeredSceneStateController {
         resetCourtServantPour();
         this.wrongStreak += 1;
         this.renderer.setExpression("timeout");
-        this.playSequence("kongjwi", this.isReferencePour30f() ? BLUE_SCHOLAR_WRONG_FRAMES : [7], 700, { hold: true });
-        this.playSequence("tool", [7], 700, { hold: true });
+        if (!reduced) this.pose(nextState === "timeout" ? plan.timeout : plan.wrong);
         this.startLeakLoop({ energetic: true });
         this.schedule(() => this.apply("question"), SCENE_FEEDBACK_DURATION_MS.timeout);
         break;
@@ -257,11 +309,7 @@ export class LayeredSceneStateController {
       case "fever":
         this.wrongStreak = 0;
         this.renderer.setExpression("combo");
-        if (this.isReferencePour30f()) {
-          this.playSequence("kongjwi", BLUE_SCHOLAR_FEVER_FRAMES, 980, { hold: true });
-          this.playSequence("waterStream", POUR_STREAM_FRAMES, 520, { delay: 300, hold: true });
-          this.playSequence("waterSplash", POUR_SPLASH_FRAMES, 420, { delay: 430, hold: true });
-        }
+        if (!reduced) this.playSequence("kongjwi",[plan.cheer,plan.cheer,plan.rest],960,{hold:true});
         this.startLeakLoop({ energetic: true });
         break;
 
@@ -276,8 +324,7 @@ export class LayeredSceneStateController {
       case "over":
         resetCourtServantPour();
         this.renderer.setExpression(detail.reason === "timeout" ? "timeout" : "wrong");
-        this.playSequence("kongjwi", this.isReferencePour30f() ? BLUE_SCHOLAR_WRONG_FRAMES : [7], 700, { hold: true });
-        this.playSequence("tool", [7], 700, { hold: true });
+        if (!reduced) this.pose(nextState === "timeout" ? plan.timeout : plan.wrong);
         this.startLeakLoop({ energetic: true });
         break;
 
@@ -285,8 +332,7 @@ export class LayeredSceneStateController {
         resetCourtServantPour();
         this.renderer.setFlowPhase("paused");
         this.renderer.setExpression("idle-blink");
-        this.renderer.setFrame("kongjwi", 1);
-        this.renderer.setFrame("tool", 1);
+        this.pose(plan.rest);
         break;
 
       default:
@@ -299,6 +345,7 @@ export class LayeredSceneStateController {
 
   destroy() {
     if (this.disposed) return;
+    this.renderer.stopFootwork?.();
     this.disposed = true;
     resetCourtServantPour();
     this.clearTimers();

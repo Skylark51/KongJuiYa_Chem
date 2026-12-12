@@ -70,3 +70,92 @@
     --scene-height: 7.9% !important;
   }
 }
+
+/* Counter the HUD meter transform, which otherwise scales the water twice. */
+
+#ui-gameApp #layeredScene > .scene-layer.scene-water-fill {
+  --scene-x:66.35% !important;
+  --scene-width:15.5% !important;
+  --scene-y:35.85% !important;
+  --scene-height:4.65% !important;
+  transform:none!important;transition:none!important;
+  clip-path:ellipse(49% 48% at 50% 50%)!important;
+  z-index:81!important;
+  opacity:.95!important;
+}
+#ui-gameApp #layeredScene > .scene-water-fill > .scene-water-fill-texture {
+  background:
+    radial-gradient(ellipse at 37% 36%,#bdecdf70,transparent 36%),
+    linear-gradient(#19434e 0%,#326772 45%,#3f848e 80%,#153847) !important;
+  transition:height 260ms ease-out;
+
+  border-top:1px solid #95dbdf!important;
+  left:0!important;
+  right:0!important;
+  bottom:0!important;
+  border-radius:50%!important;
+}
+
+@media(max-width:900px),(pointer:coarse) {
+ #ui-gameApp #layeredScene > .scene-layer.scene-water-fill {
+    --scene-y:41.35% !important;
+    --scene-x:67.25% !important;
+    --scene-width:14% !important;
+    --scene-height:4.25% !important;
+ }
+}
+
+/* Keep water within each ceramic lip, in the jar's local coordinate frame. */
+#ui-gameApp #layeredScene[data-jar-skin="moon-white"] > .scene-layer.scene-water-fill {
+  transform: translateY(-67%) scale(.85, .82) !important;
+  transform-origin:center;
+}
+#ui-gameApp #layeredScene[data-jar-skin="night-lacquer"] > .scene-layer.scene-water-fill {
+  transform: translateY(-29%) scaleX(.9) !important;
+  transform-origin:center;
+}
+#ui-gameApp #layeredScene[data-jar-skin="celadon"] > .scene-layer.scene-water-fill {
+  transform: scaleX(.89) !important;
+  transform-origin:center;
+}
+#layeredScene[data-water-level="0"] > .scene-layer.scene-water-fill .scene-water-fill-texture {visibility:hidden}
+
+@media(prefers-reduced-motion:no-preference){
+  /* Prepare has its own delay, so the level rises as the stream reaches the jar. */
+  html:not(.reduce-motion) #layeredScene[data-water-flow="prepare"] .scene-water-fill-texture {
+    transition:height 420ms ease-out 520ms !important;
+  }
+  html:not(.reduce-motion) #layeredScene[data-water-flow="prepare"]:is([data-kongjwi-outfit="classic-red"],[data-kongjwi-outfit="blue-scholar"]) .scene-water-fill-texture {
+    transition-delay:730ms !important;
+  }
+  html:not(.reduce-motion) #layeredScene:is([data-water-flow="pour"],[data-water-flow="settle"]) .scene-water-fill-texture {
+    animation:jar-surface-surge 670ms 100ms ease-out both;
+  }
+  html:not(.reduce-motion) #layeredScene:is([data-water-flow="pour"],[data-water-flow="settle"]) .scene-water-fill-texture::before,
+  html:not(.reduce-motion) #layeredScene:is([data-water-flow="pour"],[data-water-flow="settle"]) .scene-water-fill-texture::after {
+    content:"";
+    position:absolute;
+    inset:3% 2%;
+    border:1px solid #ecfffb;
+    border-radius:50%;
+    box-shadow:inset 0 1px 2px #c6fff994;
+    animation:jar-impact-ring 520ms 105ms ease-out both;
+  }
+  html:not(.reduce-motion) #layeredScene:is([data-water-flow="pour"],[data-water-flow="settle"]) .scene-water-fill-texture::after {
+    animation-delay:250ms;
+    animation-duration:420ms;
+  }
+}
+@keyframes jar-impact-ring {
+  from {transform:scale(.08);opacity:0}
+  18% {opacity:1}
+  to {transform:scale(1.05);opacity:0}
+}
+@keyframes jar-surface-surge {
+  0%,100% {transform:none;filter:brightness(1)}
+  19% {transform:translateY(-12%) rotate(-2deg);filter:brightness(1.65)}
+  44% {transform:translateY(3%) rotate(1.4deg)}
+  68% {transform:translateY(-4%) rotate(-.65deg)}
+}
+html.reduce-motion #layeredScene .scene-water-fill-texture {transition:none!important}
+@media(prefers-reduced-motion:reduce){#layeredScene .scene-water-fill-texture {transition:none!important}}

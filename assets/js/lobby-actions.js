@@ -95,10 +95,7 @@ function launchTraining(mode, { resume = false } = {}) {
     return;
   }
   openDifficultySelection({ mode }).then(difficulty => {
-    if (!difficulty) {
-      returnToJarSelection();
-      return;
-    }
+    if (!difficulty) return;
     routeToTraining(mode, difficulty);
   });
 }
@@ -137,7 +134,7 @@ function renderMainCta() {
   button.textContent = "원자 번호부터 시작";
   alternative.textContent = "장독대 선택";
   alternative.href = "#trainingSection";
-  hint.textContent = "원자 번호 장독대의 난이도를 골라 시작해 보세요.";
+  hint.textContent = "첫 도전은 원소 기호를 보고 원자 번호를 맞히는 문제예요.";
   primaryAction = () => launchTraining(first);
 }
 
@@ -213,7 +210,7 @@ function renderTrainingCards() {
     );
     copy.append(summary);
 
-    const start = element("button", "primary-button", "바로 시작");
+    const start = element("button", "primary-button", "난이도 선택");
     start.type = "button";
     start.addEventListener("click", () => launchTraining(mode));
     copy.append(start);
@@ -234,7 +231,11 @@ function renderCategoryControls() {
       button.setAttribute("aria-pressed", String(category === activeCategory));
       button.addEventListener("click", () => {
         selectCategory(category);
-        renderCategoryControls();
+        for (const choice of filter.children) {
+          choice.classList.toggle("is-active", choice === button);
+          choice.setAttribute("aria-pressed", String(choice === button));
+        }
+        if (select) select.value = activeCategory;
         renderTrainingCards();
       });
       return button;

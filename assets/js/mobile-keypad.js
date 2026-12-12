@@ -1,4 +1,4 @@
-﻿import { getInputDescriptor } from "./question-engine.js";
+import { getInputDescriptor } from "./question-engine.js";
 const DIGITS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
 const CHOICE_MODES = new Set(["choice", "binary_choice", "multiple_choice"]);
 const NUMERIC_MODES = new Set([
@@ -119,7 +119,7 @@ export function mountMobileKeypad({ api, form, input, dock } = {}) {
 
   const setLocked = value => {
     locked = Boolean(value);
-    panel.toggleAttribute("aria-busy", locked);
+    panel.setAttribute("aria-busy", String(locked));
     panel.querySelectorAll("button").forEach(button => {
       button.disabled = locked;
     });
@@ -157,11 +157,15 @@ export function mountMobileKeypad({ api, form, input, dock } = {}) {
 
   const releaseLockSoon = () => {
     window.clearTimeout(lockTimer);
-    lockTimer = window.setTimeout(() => setLocked(false), 900);
+    lockTimer = window.setTimeout(() => setLocked(api.game.state.status !== "running" || api.game.state.feedbackPending), 900);
   };
 
   const submit = value => {
-    if (locked) return;
+    if (locked || api.game.state.status !== "running" || api.game.state.feedbackPending) return;
+    if (value == null && !input.value.trim()) {
+      form.requestSubmit();
+      return;
+    }
     setLocked(true);
     if (value != null) {
       input.value = String(value);
@@ -299,6 +303,7 @@ export function mountMobileKeypad({ api, form, input, dock } = {}) {
         createButton("−", () => edit("-"), { className: "keypad-modifier", ariaLabel: "음수 기호" })
       );
     }
+    modifiers.append(createButton("⌫", () => edit("backspace"), { className: "keypad-modifier keypad-backspace", ariaLabel: "한 자리 지우기" }));
     if (coefficient) modifiers.append(createButton(",", () => edit(","), { className: "keypad-modifier", ariaLabel: "계수 구분 쉼표" }));
   };
 
@@ -356,7 +361,7 @@ export function mountMobileKeypad({ api, form, input, dock } = {}) {
       dock.hidden = false;
       panel.hidden = false;
       hideNativeForm();
-      setLocked(api.game.state.status !== "running");
+      setLocked(api.game.state.status !== "running" || api.game.state.feedbackPending);
       return true;
     } catch (error) {
       console.error("모바일 키패드를 구성하지 못했습니다. 기본 입력으로 전환합니다.", error);
@@ -371,7 +376,7 @@ export function mountMobileKeypad({ api, form, input, dock } = {}) {
     if (!panel.hidden) applyPanelLayout(keypadMode(descriptor));
   };
   const onPause = () => setLocked(true);
-  const onResume = () => setLocked(false);
+  const onResume = () => setLocked(api.game.state.feedbackPending);
   const onInput = () => showValue();
 
   window.addEventListener("question:changed", onQuestionChanged);
