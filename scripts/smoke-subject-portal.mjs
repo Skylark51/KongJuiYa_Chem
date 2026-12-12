@@ -57,6 +57,10 @@ try {
     await page.goto(`${baseUrl}/?view=records`, { waitUntil: "networkidle" });
     assert(new URL(page.url()).pathname.endsWith("/subjects/chemistry/"), `${name}: legacy route did not reach chemistry`);
     assert(new URL(page.url()).searchParams.get("view") === "records", `${name}: legacy view was lost`);
+    const comparison = page.locator("#dashboardSection .subject-growth-comparison");
+    assert(await comparison.isVisible(), `${name}: missing growth comparison`);
+    assert(await comparison.locator("strong").count() === 3, `${name}: missing growth metrics`);
+    assert(await comparison.getByText("2회부터 비교").isVisible(), `${name}: empty comparison needs two runs`);
     assert(errors.length === 0, `${name}: ${errors.join(" | ")}`);
     await context.close();
   }
