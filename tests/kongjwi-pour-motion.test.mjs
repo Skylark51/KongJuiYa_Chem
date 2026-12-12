@@ -1,3 +1,4 @@
+import { LayeredSceneStateController } from "../assets/js/scene-state-machine.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -60,12 +61,20 @@ test("renderer keeps one logical aspect and cache-busts scene PNGs", () => {
 
 test("correct state stages character, stream, splash and leak", () => {
   const stateMachine = fs.readFileSync(path.join(root, "assets/js/scene-state-machine.js"), "utf8");
-  assert.ok(stateMachine.includes("POUR_CHARACTER_FRAMES"));
-  assert.ok(stateMachine.includes('setFlowPhase("pour")'));
-  assert.ok(stateMachine.includes('this.playSequence("waterStream"'));
-  assert.ok(stateMachine.includes('this.playSequence("waterSplash"'));
+  const renderer = fs.readFileSync(path.join(root, "assets/js/scene-renderer.js"), "utf8");
+  for (const outfit of skins) {
+    const plan = LayeredSceneStateController.prototype.track.call({ renderer: { getKongjwiOutfit: () => outfit } });
+    assert.equal(plan.poses[0][1], plan.rest);
+    assert.ok(plan.poses.every(([ms], i) => !i || ms > plan.poses[i - 1][0]), outfit);
+    assert.ok(plan.poses[1][0] < plan.pour && plan.pour < plan.settle, outfit);
+    assert.ok(plan.settle < plan.poses.at(-1)[0], outfit);
+  }
+  assert.ok(stateMachine.includes('setFlowPhase("pour"), plan.pour'));
+  assert.ok(stateMachine.includes('setFlowPhase("settle"), plan.settle'));
   assert.ok(stateMachine.includes("this.startLeakLoop({ energetic: true })"));
-  assert.ok(stateMachine.includes("delay: 410"));
+  assert.ok(renderer.includes("ribbon(tail,tip"));
+  assert.ok(renderer.includes("const hit = t-flight"));
+  assert.ok(renderer.includes("if (hit >= 0)"));
 });
 
 test("builder preserves complete flattened outfits and repairs a dropped night-court face/head matte", () => {
@@ -138,7 +147,9 @@ test("night-court production motion is the authored summon sequence", () => {
     assert.ok(Math.abs(frame.anchor.x - 256) <= 0.5, "frame " + frame.frame + " center anchor drifted");
     assert.equal(frame.anchor.y, 756, "frame " + frame.frame + " bottom anchor drifted");
   }
-  assert.ok(stateMachine.includes("plan.nightCourtKongjwiTimeline || plan.kongjwiTimeline"));
+  const plan = LayeredSceneStateController.prototype.track.call({ renderer: { getKongjwiOutfit: () => "night-court" } });
+  assert.deepEqual(plan.poses.map(([, frame]) => frame), [0, 2, 3, 4, 3, 2, 6]);
+  assert.ok(stateMachine.includes("if (isCourtServantMode()) playCourtServantPour()"));
   assert.match(
     servantCss,
     /\.scene-layer-stack\[data-kongjwi-outfit="night-court"\] > \.scene-tool\s*\{[\s\S]*?visibility:\s*hidden/

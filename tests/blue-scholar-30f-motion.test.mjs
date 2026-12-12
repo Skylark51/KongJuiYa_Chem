@@ -1,3 +1,4 @@
+import { LayeredSceneStateController } from "../assets/js/scene-state-machine.js";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
@@ -24,12 +25,17 @@ test("blue scholar canonical 30f sheet has true fixed 5x6 production cells", () 
 test("blue scholar current design stays in shop and magic cast produces visible water feedback", () => {
   const shop = text("assets/js/shop-navigation.js");
   const renderer = text("assets/js/scene-renderer.js");
-  const state = text("assets/js/scene-state-machine.js");
+  const plan = LayeredSceneStateController.prototype.track.call({ renderer: { getKongjwiOutfit: () => "blue-scholar" } });
   assert.match(shop, /game-scene-v2\/kongjwi\/blue-scholar\/preview\.png/);
   assert.doesNotMatch(shop, /source-locked\/kongjwi\/blue-scholar\/base-cutout\.png/);
   assert.doesNotMatch(renderer, /if \(isBlueScholar30f\) clearLayer\(layer\(stack, "scene-water-(?:stream|splash)"\)\)/);
-  assert.match(state, /BLUE_SCHOLAR_IDLE_FRAMES = \[0, 1, 0\]/);
-  assert.match(state, /BLUE_SCHOLAR_WRONG_FRAMES = \[0\]/);
-  assert.match(state, /playSequence\("waterStream"[\s\S]*delay: 610/);
-  assert.match(state, /playSequence\("waterSplash"[\s\S]*delay: 735/);
+  assert.equal(plan.rest, 0);
+  assert.equal(plan.glance, 2);
+  assert.equal(plan.wrong, 1);
+  assert.equal(plan.pour, 550);
+  assert.equal(plan.settle, 1100);
+  assert.equal(plan.poses.filter(([ms]) => ms <= plan.pour).at(-1)[1], 9);
+  assert.ok(plan.poses.every(([, frame]) => frame >= 0 && frame < 30));
+  assert.ok(renderer.includes('if (next === "pour") cancelPour = pourWater(stack)'));
+  assert.ok(renderer.includes('"blue-scholar":[.826,.226]'));
 });
