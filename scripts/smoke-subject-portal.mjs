@@ -50,10 +50,8 @@ try {
       } else {
         assert(await page.locator("#subjectShell h1").textContent(), `${name}: ${subject} shell missing`);
       }
-      const portal = page.locator('[data-subject-toolbar="top"] a.science-portal-link');
-      const href = await portal.getAttribute("href");
-      assert(href && new URL(href, page.url()).href === new URL("./", baseUrl + "/").href,
-        `${name}: ${subject} portal return missing or incorrect`);
+      const portalHref = await page.locator("a.science-portal-link").evaluate(link => link.href);
+      assert(portalHref === new URL(baseUrl + "/").href, `${name}: ${subject} portal return points to ${portalHref}`);
     }
 
     await page.goto(`${baseUrl}/?view=records`, { waitUntil: "networkidle" });

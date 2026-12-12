@@ -52,11 +52,10 @@ root.innerHTML = [
   toolbarMarkup.top,
   '<main id="subjectMain">',
   '<section class="subject-view subject-home-view" data-subject-view="home"><div class="subject-hero"><div class="subject-hero-copy">',
-  '<p class="eyebrow">SCIENCE SUBJECT HALL</p><span class="subject-icon" aria-hidden="true">__ICON__</span><h1>__SUBJECT__편</h1><strong>__ENGLISH_TITLE__</strong>',
-  '<p>콩쥐가 붓는 물을 지키고, 두꺼비와 함께 __SUBJECT__ 장독대를 채워 보세요.</p><button class="primary-action" type="button" data-view-target="jars">장독대 둘러보기</button></div>',
-  '<div class="subject-story" aria-label="기본 게임 방식"><span><b>01</b> 문제를 맞혀 물을 붓습니다</span><span><b>02</b> 두꺼비가 장독대 구멍을 막습니다</span><span><b>03</b> 물을 끝까지 채우면 성공입니다</span></div></div>',
-  '<article class="subject-welcome"><p class="eyebrow">__ENGLISH__</p><h2>__SUBJECT__ 학습관</h2><p>화학편과 같은 장독대 게임 시스템을 사용합니다. 퀴즈가 등록되면 장독대 화면에 자동으로 나타납니다.</p></article></section>',
-  '<section class="subject-view subject-panel" data-subject-view="jars" hidden aria-labelledby="jarTitle"><header class="section-heading"><div><p class="eyebrow">JAR SELECTION</p><h2 id="jarTitle" tabindex="-1">채울 장독대를 고르세요</h2></div><p>__SUBJECT__ 퀴즈와 카테고리는 registry에서 자동으로 불러옵니다.</p></header>',
+  '<h1 tabindex="-1">__SUBJECT__ 장독대</h1>',
+  '<p>두꺼비가 구멍을 막는 동안 정답을 맞혀 물을 가득 채워 주세요.</p><button class="primary-action" type="button" data-view-target="jars">장독대 고르기</button></div></div>',
+  '<section class="subject-welcome"><h2>단원별로 시작하기</h2><div id="chapterLinks"></div></section></section>',
+  '<section class="subject-view subject-panel" data-subject-view="jars" hidden aria-labelledby="jarTitle"><header class="section-heading"><div><p class="eyebrow">JAR SELECTION</p><h2 id="jarTitle" tabindex="-1">채울 장독대를 고르세요</h2></div><p>단원을 고르거나 장독대 이름을 검색하세요.</p></header>',
   '<div id="subjectCategoryFilter" class="subject-category-filter" aria-label="__SUBJECT__ 카테고리" hidden></div><div id="subjectQuizGrid" class="subject-quiz-grid" aria-live="polite"></div>',
   '<div id="subjectQuizEmpty" class="subject-empty" role="status"><span aria-hidden="true">甕</span><h3>아직 등록된 __SUBJECT__ 장독대가 없습니다.</h3><p>새로운 퀴즈가 추가될 예정입니다.</p></div></section>',
   '<section class="subject-view subject-panel" data-subject-view="records" hidden aria-labelledby="recordsTitle"><header class="section-heading"><div><p class="eyebrow">PLAY RECORD</p><h2 id="recordsTitle" tabindex="-1">__SUBJECT__ 장독대 기록</h2></div><p>내 이전 기록과 비교해 성장 흐름을 확인하세요.</p></header>',
@@ -97,7 +96,10 @@ function renderCategories() {
     button.addEventListener("click", () => {
       activeCategory = category;
       storage.write("selected-category", category);
-      renderCategories();
+      for (const control of filter.children) {
+        control.classList.toggle("is-active", control === button);
+        control.setAttribute("aria-pressed", String(control === button));
+      }
       renderQuizzes();
     });
     return button;
@@ -131,14 +133,15 @@ function renderQuizzes() {
     action.className = "primary-action";
     if (quiz.implementation) {
       action.type = "button";
-      action.textContent = "장독대 시작";
+      action.textContent = "난이도 선택";
+      action.setAttribute("aria-label", quiz.title + " 난이도 선택");
       action.addEventListener("click", () => {
         const target = new URL(siteUrl(quiz.implementation));
         const trainingId = target.searchParams.get("training");
         if (!trainingId) return;
         openDifficultySelection({ mode: quiz }).then(difficulty => {
           if (!difficulty) {
-            setView("jars", { replace: true });
+            action.focus({ preventScroll: true });
             return;
           }
           writeTrainingSelection({ trainingId, difficulty, resume: false });
@@ -338,7 +341,8 @@ function setView(view, options = {}) {
   if (next === "home") url.searchParams.delete("view");
   else url.searchParams.set("view", next);
   history[options.replace ? "replaceState" : "pushState"]({ view: next }, "", url);
-  if (options.focus) document.querySelector('[data-subject-view="' + next + '"] h1, [data-subject-view="' + next + '"] h2')?.focus();
+  if (options.focus) window.scrollTo(0, 0);
+  if (options.focus) document.querySelector('[data-subject-view="' + next + '"] h1, [data-subject-view="' + next + '"] h2')?.focus({ preventScroll: true });
 }
 
 function mountSettings() {
@@ -379,7 +383,42 @@ document.documentElement.classList.toggle("reduce-motion", globalPreferences.ani
 applyDeviceMode(localStorage.getItem(GLOBAL_STORAGE_KEYS.deviceMode) || "auto");
 renderCategories();
 renderQuizzes();
+const chapterLinks = document.getElementById("chapterLinks");
+for (const category of categories) {
+  const count = quizzes.filter(quiz => quiz.category === category && quiz.implementation).length;
+  if (!count) continue;
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = category;
+  const amount = document.createElement("span");
+  amount.textContent = count + "개  →";
+  button.append(amount);
+  button.addEventListener("click", () => {
+    activeCategory = category;
+    storage.write("selected-category", category);
+    renderCategories();
+    renderQuizzes();
+    setView("jars", { focus: true });
+  });
+  chapterLinks.append(button);
+}
+chapterLinks.parentElement.hidden = !chapterLinks.childElementCount;
+if (!quizzes.length) {
+  const hero = document.querySelector(".subject-hero-copy");
+  hero.querySelector("p").textContent = subject.name + " 문제를 준비하고 있어요. 먼저 다른 과목의 장독대를 채워 보세요.";
+  const link = document.createElement("a");
+  link.href = portalHref;
+  link.className = "primary-action";
+  link.textContent = "다른 과목 고르기";
+  hero.querySelector("button").replaceWith(link);
+  document.getElementById("jarTitle").textContent = subject.name + " 장독대";
+  document.getElementById("subjectQuizEmpty").append(link.cloneNode(true));
+}
+
 renderRecords();
 mountSettings();
 setView(new URL(location.href).searchParams.get("view"), { replace: true });
+addEventListener("resize", () => {
+  if (document.documentElement.dataset.deviceMode === "auto") applyDeviceMode("auto");
+});
 document.documentElement.dataset.subjectShellReady = "true";

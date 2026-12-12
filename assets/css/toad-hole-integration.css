@@ -1,147 +1,134 @@
-/*
- * Toad/jar hole integration pass.
- * Keeps authored PNG bytes untouched while removing the oversized synthetic
- * black oval seen in the enlarged mobile capture.
- */
-
-.scene-layer-stack {
-  --toad-cavity-inner: rgba(12, 8, 5, 0.80);
-  --toad-cavity-mid: rgba(38, 25, 15, 0.52);
+/* All coordinates are local to the painted pottery. Only the animal moves. */
+#layeredScene .jar-opening, #layeredScene .jar-guardian,
+#layeredScene .jar-opening::after { position:absolute; inset:0; pointer-events:none }
+#layeredScene .jar-opening { z-index:2; overflow:hidden; }
+#layeredScene .jar-opening::after {
+  content:""; background:radial-gradient(ellipse 17% 13% at 65% 67%, transparent 32%,rgba(30,13,5,.1) 60%,rgba(18,8,5,.6) 98%);
+}
+#layeredScene .jar-guardian img {
+  display:block;position:absolute;height:auto;max-height:none;max-width:none;
+  filter:drop-shadow(0 2px 2px #120d08ad);pointer-events:none;
 }
 
-#ui-gameApp[data-jar-skin="onggi"] .scene-layer-stack {
-  --toad-cavity-inner: rgba(17, 9, 5, 0.84);
-  --toad-cavity-mid: rgba(64, 36, 18, 0.48);
-}
-
-#ui-gameApp[data-jar-skin="celadon"] .scene-layer-stack {
-  --toad-cavity-inner: rgba(7, 12, 8, 0.82);
-  --toad-cavity-mid: rgba(37, 55, 39, 0.48);
-}
-
-#ui-gameApp[data-jar-skin="moon-white"] .scene-layer-stack {
-  --toad-cavity-inner: rgba(18, 17, 15, 0.78);
-  --toad-cavity-mid: rgba(67, 63, 55, 0.42);
-}
-
-#ui-gameApp[data-jar-skin="night-lacquer"] .scene-layer-stack {
-  --toad-cavity-inner: rgba(8, 6, 5, 0.86);
-  --toad-cavity-mid: rgba(43, 27, 22, 0.46);
-}
-
-/*
- * The wrapper is only a clipping viewport. It must never itself become the
- * visible black hole. The old full-size radial fill caused the sticker effect.
- */
-#layeredScene .scene-toad-skin,
-#layeredScene .scene-toad-expression {
-  overflow: hidden !important;
-  border-radius: 48% 46% 50% 47% !important;
-  clip-path: ellipse(44% 42% at 50% 52%) !important;
-  background: none !important;
-  background-color: transparent !important;
-  box-shadow: none !important;
-}
-
-/* Small feathered cavity behind the PNG. It is deliberately smaller than the
- * viewport and fades to transparent before reaching the clipping boundary. */
-#layeredScene .scene-toad-skin::before,
-#layeredScene .scene-toad-expression::before {
-  content: "" !important;
-  position: absolute !important;
-  z-index: 0 !important;
-  inset: 17% 14% 10% !important;
-  display: block !important;
-  border-radius: 46% 50% 48% 52% !important;
+/* Turquoise reflections travel through the shaded water behind the animal.
+   The renderer clips this whole group against each jar's broken edge. */
+#layeredScene .jar-opening::before {
+  content:""; position:absolute;inset:50% 16% 18% 47%;
   background:
-    radial-gradient(
-      ellipse at 50% 56%,
-      var(--toad-cavity-inner) 0 36%,
-      var(--toad-cavity-mid) 54%,
-      rgba(0, 0, 0, 0.16) 66%,
-      transparent 78%
-    ) !important;
-  box-shadow: inset 0 3px 7px rgba(0, 0, 0, 0.24) !important;
-  filter: blur(0.35px);
-  pointer-events: none;
+    radial-gradient(ellipse 8% 2% at 24% 43%, #eeffff 12%, #80ebf4ab 43%,transparent 100%),
+    radial-gradient(ellipse 13% 3% at 75% 25%, #ecffff 5%, #57caee 30%,transparent 100%),
+    radial-gradient(ellipse 5% 2% at 76% 43%,#efffffea,transparent),
+    repeating-radial-gradient(ellipse 82% 20% at 55% 10%,#0c3440 0%,#185c73 14%,#73cbde 19%,#124b63 24%,#0b2e3f 38%),
+    #092833;
+  background-size:49% 45%,66% 62%,38% 52%,96% 92%;
+  background-position:4% 12%,31% 26%,80% 44%,15% 20%;
+  animation:guard-current 2.6s linear infinite;
+}
+@keyframes guard-current {
+  0%,100% {transform:translate(-2%,0) scale(1.02);filter:brightness(.76)}
+  24% {transform:translate(3%,3%) scale(1.08,1.14);filter:brightness(1.15)}
+  52% {transform:translate(6%,-2%) scale(1.18,1.06);filter:brightness(.72)}
+  76% {transform:translate(0,-3%) scale(1.1,1.18);filter:brightness(1.24)}
+}
+#layeredScene[data-water-flow="pour"] .jar-opening::before {animation-duration:1.1s}
+#layeredScene .jar-opening::after {
+  background:radial-gradient(ellipse 17% 13% at 65% 67%,transparent 36%,#1009051f 66%,#13080498 98%);
 }
 
-/* Remove the hard artificial ring. Jar-front is the real foreground rim. */
-#layeredScene .scene-toad-skin::after,
-#layeredScene .scene-toad-expression::after {
-  content: none !important;
-  display: none !important;
+/* The pivot is set at the feet. Travel is measured against the full jar. */
+.jar-guardian {--lift:-1.2%;--lean:3deg;animation:guard-breathe 2.65s ease-in-out infinite}
+[data-toad-skin="gold-worker"] .jar-guardian {--lift:-1.9%;--lean:5deg;animation-duration:1.85s}
+[data-toad-skin="star-night"] .jar-guardian {--lift:-1.4%;--lean:-4deg;animation-duration:3.1s}
+[data-toad-skin="jade-guard"] .jar-guardian {--lift:-1%;--lean:-3deg;animation-duration:2.2s}
+#layeredScene:is([data-scene-state="correct"],[data-scene-state="clear"]) .jar-guardian {
+  animation:guard-brace 1.32s ease-in-out both;
+}
+#layeredScene:is([data-scene-state="wrong"],[data-scene-state="timeout"],[data-scene-state="critical"]) .jar-guardian {
+  animation:guard-slip .65s ease-out both;
+}
+#layeredScene[data-toad-expression="combo"] .jar-guardian {animation:guard-cheer .64s ease-in-out 2}
+#layeredScene[data-toad-expression="idle-blink"] .jar-guardian {animation:guard-peek .65s ease-in-out}
+@keyframes guard-breathe {
+  0%,100% {transform:none}
+  24% {transform:translate(-.5%,var(--lift)) rotate(var(--lean)) scale(.986,1.048)}
+  46% {transform:translate(.2%,.5%) scale(1.02,.965)}
+  70% {transform:translate(.62%,-.68%) rotate(calc(-1 * var(--lean))) scale(.999,1.035)}
+  88% {transform:translateY(.28%) scale(1.012,.985)}
+}
+@keyframes guard-brace {
+  0%,100% {transform:none}
+  12% {transform:translate(-.8%,1.5%) rotate(-4deg) scale(1.065,.91)}
+  26% {transform:translate(.85%,-3.25%) rotate(4deg) scale(.96,1.055)}
+  39% {transform:translate(.55%,.75%) rotate(3deg) scale(1.04,.95)}
+  49% {transform:translate(-.3%,-.92%) scale(1.025,1.045)}
+  62% {transform:translate(-1%,2.8%) rotate(-6deg) scale(1.1,.87)}
+  75% {transform:translate(.54%,1.1%) rotate(3deg) scale(1.08,.94)}
+  88% {transform:translateY(-1.6%) scale(.988,1.04)}
+}
+@keyframes guard-slip {
+  0%,100% {transform:none}
+  17% {transform:translate(-1.9%,3.9%) rotate(-12deg) scale(1.06,.9)}
+  37% {transform:translate(1.4%,2.8%) rotate(9deg)}
+  51% {transform:translate(-1.1%,3%) rotate(-7deg)}
+  71% {transform:translate(.35%,-2.1%) rotate(3deg) scale(.96,1.05)}
+  87% {transform:translateY(.45%) scale(1.02,.97)}
+}
+@keyframes guard-peek {
+  30% {transform:translate(-1.05%,2.35%) rotate(-5deg) scale(1.04,.92)}
+  68% {transform:translate(.85%,-1.25%) rotate(4deg)}
+}
+@keyframes guard-cheer {
+  17% {transform:translateY(1.85%) scale(1.08,.86)}
+  45% {transform:translate(.4%,-3.3%) scale(.965,1.045) rotate(var(--lean))}
+  79% {transform:translateY(.8%) scale(1.04,.93)}
 }
 
-#layeredScene .scene-toad-skin .scene-layer-image,
-#layeredScene .scene-toad-expression .scene-layer-image {
-  z-index: 1 !important;
-  object-fit: contain !important;
-  object-position: center center !important;
-  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.30));
+/* A fine strand breaks into falling beads. Refraction changes with pressure. */
+#layeredScene .jar-seep {
+  position:absolute;z-index:3;width:1.12%;min-width:1.65px;transform-origin:top center;
+  transition:opacity .2s,transform .2s;pointer-events:none;
+  --pace:.83s;
 }
-
-/* Make the character larger while shrinking the synthetic opening itself. */
-#layeredScene[data-toad-mode="full-fallback"] {
-  --toad-image-scale: 2.42 !important;
-  --toad-image-y: 11% !important;
-  --toad-image-origin-y: 49% !important;
+.jar-seep::before,.jar-seep::after {content:"";position:absolute;top:0}
+.jar-seep::before {
+  left:-33%;width:162%;height:11%;
+  background:radial-gradient(ellipse at 34% 25%,#fff,#92e3f4 46%,#38769c 86%);border-radius:50%;
 }
-
-#layeredScene[data-toad-mode="skin-only"] {
-  --toad-image-scale: 1.44 !important;
-  --toad-image-y: 3% !important;
-  --toad-image-origin-y: 57% !important;
+.jar-seep::after {
+  top:4%;left:7%;width:79%;height:96%;
+  background:
+    repeating-linear-gradient(178deg,transparent 0 8%,#eaffffb5 12%,transparent 19% 25%),
+    linear-gradient(90deg,#4caad4b8,#cbfaffda 44%,#5db8e0af);
+  clip-path:polygon(0 0,100% 0,79% 26%,65% 64%,84% 100%,29% 100%,37% 69%,16% 24%);
+  animation:guard-flow calc(var(--pace) * .7) linear infinite;
 }
-
-@media (max-width: 900px), (pointer: coarse) {
-  /*
-   * Smaller viewport box + larger image scale = less black cavity and a more
-   * readable toad. Values stay inside the jar-front silhouette on all skins.
-   */
-  #layeredScene .scene-toad-skin,
-  #layeredScene .scene-toad-expression {
-    --scene-x: 70.2% !important;
-    --scene-y: 58.4% !important;
-    --scene-width: 13.2% !important;
-    --scene-height: 17.8% !important;
-  }
-
-  #ui-gameApp[data-jar-skin="onggi"] #layeredScene .scene-toad-skin,
-  #ui-gameApp[data-jar-skin="onggi"] #layeredScene .scene-toad-expression {
-    --scene-x: 70.0% !important;
-    --scene-y: 58.2% !important;
-  }
-
-  #ui-gameApp[data-jar-skin="celadon"] #layeredScene .scene-toad-skin,
-  #ui-gameApp[data-jar-skin="celadon"] #layeredScene .scene-toad-expression {
-    --scene-x: 70.5% !important;
-    --scene-y: 58.1% !important;
-    --scene-width: 13.4% !important;
-    --scene-height: 18.0% !important;
-  }
-
-  #ui-gameApp[data-jar-skin="moon-white"] #layeredScene .scene-toad-skin,
-  #ui-gameApp[data-jar-skin="moon-white"] #layeredScene .scene-toad-expression {
-    --scene-x: 70.1% !important;
-    --scene-y: 58.5% !important;
-    --scene-width: 13.0% !important;
-    --scene-height: 17.6% !important;
-  }
-
-  #ui-gameApp[data-jar-skin="night-lacquer"] #layeredScene .scene-toad-skin,
-  #ui-gameApp[data-jar-skin="night-lacquer"] #layeredScene .scene-toad-expression {
-    --scene-x: 70.5% !important;
-    --scene-y: 58.2% !important;
-    --scene-width: 13.4% !important;
-    --scene-height: 18.0% !important;
-  }
+@keyframes guard-flow {to{background-position:0 0;background-size:100% 200%,100% 100%}from{background-position:0 100%;background-size:100% 200%,100% 100%}}
+.jar-seep i {position:absolute;top:2%;width:106%;height:14%;border-radius:50%;
+  background:linear-gradient(90deg,#6babc3,#e3ffff 42%,#65bee1 76%);animation:guard-drop var(--pace) ease-in infinite}
+.jar-seep i+i{animation-delay:calc(var(--pace) * -.5);width:86%}
+.jar-seep b {position:absolute;bottom:-4%;left:-265%;width:630%;height:9%;border:1px solid #96def4;
+  border-radius:50%;animation:guard-ring calc(var(--pace) * .5) ease-out infinite}
+@keyframes guard-drop {0%{transform:scale(.44);opacity:0}22%{opacity:1}94%{transform:translateY(625%);opacity:1}99%,100%{transform:translateY(650%);opacity:0}}
+@keyframes guard-ring {0%{opacity:1;transform:scale(.2)}100%{opacity:0;transform:scale(1.75)}}
+#layeredScene[data-water-flow="pour"] .jar-seep {opacity:.7;transform:scaleX(.82)}
+#layeredScene:is([data-scene-state="wrong"],[data-scene-state="timeout"],[data-scene-state="critical"]) .jar-seep {
+  --pace:.46s;transform:scaleX(1.96);
 }
-
-@media (max-width: 360px) {
-  #layeredScene .scene-toad-skin,
-  #layeredScene .scene-toad-expression {
-    --scene-width: 13.5% !important;
-    --scene-height: 18.2% !important;
-  }
+#layeredScene:is([data-scene-state="over"],[data-water-level="0"]) .jar-seep {opacity:0}
+#layeredScene:is([data-scene-state="over"],[data-water-level="0"]) .jar-opening::before {opacity:0}
+#layeredScene[data-scene-state="clear"] .jar-seep {opacity:0}
+#layeredScene[data-scene-state="pause"] :is(.jar-guardian,.jar-seep *),
+#layeredScene[data-scene-state="pause"] .jar-opening::before,
+#layeredScene[data-scene-state="pause"] .jar-seep::after {animation-play-state:paused}
+.reduce-motion #layeredScene :is(.jar-guardian,.jar-seep *),
+.reduce-motion #layeredScene .jar-opening::before,
+.reduce-motion #layeredScene .jar-seep::after {animation:none!important}
+@media(prefers-reduced-motion:reduce){
+  #layeredScene :is(.jar-guardian,.jar-seep *),#layeredScene .jar-opening::before,#layeredScene .jar-seep::after {animation:none!important}
+}
+#layeredScene[data-toad-skin="star-night"] .jar-guardian img {
+  filter:brightness(1.26) saturate(.92) drop-shadow(0 0 2px #98c6ff69);
+}
+#layeredScene[data-jar-skin="night-lacquer"][data-toad-skin="star-night"] .jar-guardian img {
+  filter:brightness(1.43) saturate(.88) drop-shadow(0 0 2px #98c6ff78);
 }

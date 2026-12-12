@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#15110d">
+  <meta name="theme-color" content="#193e35">
   <meta name="description" content="콩쥐야 줘때써 - 화학편 콩 상점: 콩쥐의 도구와 옷, 두꺼비와 장독대 외형을 구매하고 장착하세요.">
   <meta property="og:title" content="콩 상점 | 콩쥐야 줘때써 - 화학편">
   <title>콩 상점 | 콩쥐야 줘때써 - 화학편</title>
@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="assets/css/shop-jar-card-layout.css?v=20260805-jar-fit1">
   <link rel="stylesheet" href="assets/css/shop-tool-framing.css?v=20260818-celadon-bucket1">
   <link rel="stylesheet" href="assets/css/subject-navigation.css?v=20260812-multiscience1">
-  <link rel="stylesheet" href="assets/css/shop-subject-themes.css?v=20260819-toolbar-sync1">
+  <link rel="stylesheet" href="assets/css/shop-subject-themes.css?v=hanji1">
   <link rel="stylesheet" href="assets/css/subject-toolbar.css?v=20260818-bean-icon1">
 </head>
 <body class="shop-page lobby-page">
@@ -45,7 +45,7 @@
         <span class="brand-seal" aria-hidden="true">甕</span>
         <span>
           <strong>콩쥐야 줘때써 - 화학편</strong>
-          <small>Group Resolution: 과학 훈련의 새로운 패러다임</small>
+          
         </span>
       </a>
 
@@ -63,15 +63,15 @@
       </div>
     </header>
 
-    <section id="shopWorkspace" class="shop-workspace">
+    <section id="shopWorkspace" tabindex="-1" class="shop-workspace">
       <section id="shopHomeView" class="shop-view shop-home-view" aria-labelledby="shopTitle">
         <header class="shop-view-header shop-home-header">
           <div>
-            <p class="eyebrow">BEAN STORE</p>
+
             <h1 id="shopTitle">콩 상점</h1>
-            <p>바꿀 외형의 종류를 선택하세요.</p>
+            <p>퀴즈로 모은 콩으로 장독대를 꾸며 보세요.</p>
           </div>
-          <span id="ownedCount" class="owned-count">보유 4 / 16</span>
+          <span id="ownedCount" class="owned-count"></span>
         </header>
         <div id="shopCategories" class="shop-category-grid" aria-label="상점 카테고리"></div>
       </section>
@@ -81,7 +81,7 @@
           <button id="shopBackButton" class="shop-back-button" type="button" aria-label="상점 카테고리로 돌아가기"><span aria-hidden="true">←</span></button>
           <div class="shop-category-heading">
             <p id="categoryEyebrow" class="eyebrow">CATEGORY</p>
-            <h2 id="categoryTitle">콩쥐 도구</h2>
+            <h2 id="categoryTitle" tabindex="-1">콩쥐 도구</h2>
             <p id="categoryDescription">사용할 외형을 선택하세요.</p>
           </div>
           <button id="openOutfitWardrobe" class="open-outfit-wardrobe" type="button" hidden>옷장</button>
@@ -103,12 +103,12 @@
   <dialog id="outfitWardrobeDialog" class="outfit-wardrobe-dialog" aria-labelledby="outfitWardrobeTitle">
     <form method="dialog" class="outfit-wardrobe-card">
       <button class="outfit-wardrobe-close" value="cancel" aria-label="콩쥐 옷장 닫기">×</button>
-      <header class="outfit-wardrobe-header"><div><p class="eyebrow">KONGJUI WARDROBE</p><h2 id="outfitWardrobeTitle">콩쥐 옷장</h2><p>속옷 상태를 기준으로 원하는 의상을 입혀봅니다.</p></div></header>
+      <header class="outfit-wardrobe-header"><div><h2 id="outfitWardrobeTitle">콩쥐 옷장</h2><p class="sr-only">속옷 상태를 기준으로 원하는 의상을 입혀봅니다.</p><p>구매 전에도 모든 옷을 입어볼 수 있어요.</p></div></header>
       <div class="outfit-wardrobe-stage"><img id="outfitWardrobeImage" src="assets/그림/공용/원본/콩쥐/속옷/기본-오려내기.png?v=20260812-kongjwi-source-locked1" alt="속옷 상태의 콩쥐 전신"></div>
       <section class="outfit-wardrobe-copy" aria-live="polite"><strong id="outfitWardrobeSelection">속옷 상태</strong><p id="outfitWardrobeDetail">아래에서 의상을 골라 입어볼 수 있습니다.</p></section>
       <div id="outfitWardrobeOptions" class="outfit-wardrobe-options" aria-label="입어볼 의상 선택"></div>
       <div class="outfit-wardrobe-actions">
-        <button id="outfitWardrobeUnderlayer" class="outfit-wardrobe-secondary" type="button">옷 벗기</button>
+        <button id="outfitWardrobeUnderlayer" class="outfit-wardrobe-secondary" type="button">기본 차림</button>
         <button id="outfitWardrobeEquip" class="outfit-wardrobe-primary" type="button" disabled>의상을 선택하세요</button>
         <button class="outfit-wardrobe-secondary" value="cancel">닫기</button>
       </div>
@@ -118,7 +118,7 @@
   <dialog id="settingsDialog" class="modal-card" aria-labelledby="settingsTitle">
     <form method="dialog">
       <button class="modal-close" value="cancel" aria-label="설정 닫기">×</button>
-      <p class="eyebrow">SETTINGS</p>
+
       <h2 id="settingsTitle">콩쥐야 줘때써 - 화학편 설정</h2>
       <label>음량 <input id="volumeSetting" type="range" min="0" max="1" step="0.1"></label>
       <label class="toggle-row"><input id="motionSetting" type="checkbox"> 애니메이션 사용</label>
@@ -126,16 +126,21 @@
     </form>
   </dialog>
 
+  <dialog id="shopPurchase" aria-labelledby="purchaseTitle" aria-describedby="purchaseInfo purchaseBalance">
+    <h2 id="purchaseTitle"></h2>
+    <p id="purchaseInfo"></p>
+    <strong id="purchaseBalance"></strong>
+    <form method="dialog">
+      <button value="cancel" autofocus>취소</button>
+      <button value="buy">구매하고 장착</button>
+    </form>
+  </dialog>
   <div id="shopStatus" class="shop-status" role="status" aria-live="polite"></div>
   <script type="module" src="assets/js/shop-context.js?v=20260819-toolbar-sync1"></script>
-  <script type="module" src="assets/js/shop-navigation.js?v=20260815-blue-scholar-current-preview1"></script>
-  <script type="module">
-    import { GameStorage } from "./assets/js/storage.js";
-    import { applyDeviceMode, getDeviceMode, mountDeviceControls } from "./assets/js/device-entry.js";
-    import { mountHistoricalBgm } from "./assets/js/historical-bgm.js?v=20260804-historical2";
 
-    const storage = new GameStorage();
-    const bgm = mountHistoricalBgm({ initialVolume: storage.data.settings?.volume ?? 0.5 });
+  <script type="module">
+    import { storage, bgm } from "./assets/js/shop-navigation.js?v=20260815-blue-scholar-current-preview1&catalog=hanji1";
+    import { applyDeviceMode, getDeviceMode, mountDeviceControls, DEVICE_MODE_KEY } from "./assets/js/device-entry.js";
     bgm.ensureStarted();
 
     const dialog = document.getElementById("settingsDialog");
@@ -144,6 +149,7 @@
     const motion = document.getElementById("motionSetting");
     const media = matchMedia("(max-width: 760px)");
     let deviceControlsMounted = false;
+    let originalMode;
 
     const syncMobileUi = () => {
       const forcedMobile = document.documentElement.dataset.deviceLayout === "mobile";
@@ -152,6 +158,8 @@
     };
 
     const openSettings = () => {
+      dialog.returnValue = "cancel";
+      originalMode = getDeviceMode();
       volume.value = storage.data.settings.volume ?? 0.7;
       motion.checked = storage.data.settings.animations !== false;
       if (!deviceControlsMounted && form) {
@@ -171,7 +179,15 @@
     addEventListener("ui:device-mode", syncMobileUi);
 
     dialog?.addEventListener("close", () => {
-      if (dialog.returnValue !== "save") return;
+      if (dialog.returnValue !== "save") {
+        if (originalMode !== getDeviceMode()) {
+          if (originalMode === null) localStorage.removeItem(DEVICE_MODE_KEY);
+          else localStorage.setItem(DEVICE_MODE_KEY, originalMode);
+          applyDeviceMode(originalMode || "auto", { force: true });
+          form.querySelector('[name="deviceMode"][value="' + (originalMode || "auto") + '"]').checked = true;
+        }
+        return;
+      }
       const nextVolume = Number(volume.value);
       storage.updateSettings({
         volume: nextVolume,
