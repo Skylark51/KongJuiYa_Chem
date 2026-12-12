@@ -1,2 +1,204 @@
 /* Chemistry-master geometry and subject theme tokens live in one shared implementation. */
 @import url("./subject-toolbar/unified.css?v=20260818-bean-icon1");
+
+html[data-subject] :is(#recordsView, [data-subject-view="records"]) {
+  --ink-green:#193e35;
+  --paper-bg:#faf5e7;
+  --hairline:#d9d3c2;
+  --chapter:#95401f;
+  --ink:var(--ink-green);
+  --muted:#4c6053;
+  --panel:#fffdf6;
+  --panel-2:#f0eee3;
+  --line:var(--hairline);
+  --accent:var(--chapter);
+  --accent-strong:var(--ink-green);
+  --gold-2:var(--ink-green);
+  --water:var(--ink-green);
+  color:var(--ink-green);
+  background:var(--paper-bg);
+  border-radius:16px;
+  padding:clamp(10px,2vw,20px);
+  box-shadow:none;
+}
+html[data-subject] :is(#recordsView, [data-subject-view="records"]) :is(.dashboard-main,.dashboard-side,.records-section,.subject-record-growth,.subject-record-categories,.subject-record-summary article,.subject-record-card,.record-card) {
+  background:#fffdf6;
+  box-shadow:none;
+  border:1px solid var(--hairline);
+  border-radius:12px;
+}
+html[data-subject] :is(#recordsView, [data-subject-view="records"]) :is(.dashboard-chart-wrap,.dashboard-stat,.jar-growth-grid>div,.jar-category-row,.jar-record-empty,.record-empty,.dashboard-period) {
+  background:#eeecdf;
+  color:var(--ink-green);
+  box-shadow:none;
+  border-color:var(--hairline);
+  border-radius:8px;
+}
+html[data-subject] :is(#recordsView, [data-subject-view="records"]) .jar-record-goal {background:var(--ink-green);margin-top:0}
+html[data-subject] :is(#recordsView, [data-subject-view="records"]) .jar-record-goal strong {color:var(--paper-bg);font-size:14px}
+html[data-subject] :is(#recordsView, [data-subject-view="records"]) .jar-record-goal::before {color:#fff2da;background:#ffffff22;font-size:12px}
+html[data-subject] :is(#recordsView, [data-subject-view="records"]) :is(.dashboard-stat span,.dashboard-stat small,.dashboard-heading p,.subject-record-summary span,.jar-growth-grid dt,.jar-record-empty,.jar-category-label span,.jar-category-progress>span,.record-empty) {
+  font-size:13px;
+  color:#566154;
+}
+html[data-subject] :is(#recordsView, [data-subject-view="records"]) :is(.dashboard-stat strong,.subject-record-summary strong) {color:var(--ink-green)}
+html[data-subject] :is(#recordsView, [data-subject-view="records"]) :is(.dashboard-stat,.subject-record-summary article):last-child:nth-child(odd) {grid-column:auto / -1}
+html[data-subject] :is(#recordsView, [data-subject-view="records"]) .jar-category-status {font-size:12px;color:#36583b}
+html[data-subject] :is(#recordsView, [data-subject-view="records"]) .jar-category-status.is-needs-work {color:#913e25}
+html[data-subject] :is(#recordsView, [data-subject-view="records"]) .jar-record-empty {grid-column:1/-1}
+@media(max-width:700px) {
+  html[data-subject] :is(#recordsView, [data-subject-view="records"]) :is(.dashboard-stat,.subject-record-summary article):last-child:nth-child(odd) {grid-column:1/-1}
+}
+
+/* Subject history and comparable play windows */
+html[data-subject] [data-subject-view="records"] {
+  font-variant-numeric:tabular-nums;
+  word-break:keep-all;
+  overflow-wrap:anywhere;
+}
+html[data-subject] [data-subject-view="records"] .subject-record-summary {
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:10px;
+}
+html[data-subject] [data-subject-view="records"] .subject-record-summary article {
+  min-width:0;
+  padding:14px;
+}
+html[data-subject] [data-subject-view="records"] .subject-record-summary strong {
+  display:block;
+  margin-top:5px;
+  font-size:clamp(20px,2.6vw,29px);
+  line-height:1.18;
+}
+html[data-subject] [data-subject-view="records"] .subject-record-growth {
+  padding:clamp(12px,2.4vw,26px);
+  margin-block:16px;
+}
+.subject-growth-comparison {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;
+  margin:14px 0;
+}
+.subject-growth-comparison > div {
+  display:grid;
+  align-content:start;
+  gap:6px;
+  padding:clamp(12px,1.8vw,20px);
+  color:#394f42;
+  background:#f1efe4;
+  border-radius:10px;
+}
+.subject-growth-comparison > div:nth-child(2) {
+  background:#183f36;
+  color:#fffdf6;
+}
+.subject-growth-comparison > div:last-child {background:#f9f1da}
+.subject-growth-comparison span {font-size:14px;font-weight:700}
+.subject-growth-comparison strong {font-size:clamp(23px,3.4vw,36px);line-height:1.16;color:inherit}
+.subject-growth-comparison small {font-size:13px;line-height:1.5;color:inherit}
+.subject-record-growth [data-direction="up"],#subjectAccuracyChange[data-direction="up"] {color:#096449}
+.subject-record-growth [data-direction="down"],#subjectAccuracyChange[data-direction="down"] {color:#a03e23}
+.subject-record-growth .subject-trend-caption {margin:20px 0 10px;color:#425b4a;font-size:13px;font-weight:700}
+#subjectRecordTrend {
+  display:flex;
+  align-items:stretch;
+  gap:clamp(2px,1vw,12px);
+  min-height:0;
+  height:auto;
+  padding:0;
+}
+#subjectRecordTrend > div {
+  display:flex;
+  flex:1 1 0;
+  min-width:0;
+  height:124px;
+  position:relative;
+  align-items:center;
+  justify-content:flex-end;
+  flex-direction:column;
+  margin:0 0 26px;
+  padding:0;
+  background:repeating-linear-gradient(to top,#dedfd4 0 1px,transparent 1px 25%);
+  border-bottom:1px solid #afbaaf;
+}
+#subjectRecordTrend > div > i {
+  display:block;
+  flex:none;
+  width:min(68%,48px);
+  min-height:0;
+  border-radius:6px 6px 0 0;
+  background:#78a492;
+}
+#subjectRecordTrend > div > span {
+  position:absolute;
+  top:calc(100% + 5px);
+  font-size:clamp(11px,2.7vw,14px);
+  line-height:1.3;
+  color:#365545;
+  white-space:nowrap;
+}
+#subjectRecordTrend > .is-latest > i {background:#125641}
+#subjectRecordTrend > .is-latest > span {color:#104a39;font-weight:900}
+#subjectRecordTrend .jar-record-empty {width:100%;margin:0}
+@media (max-width:700px) {
+  html[data-subject] [data-subject-view="records"] .subject-record-summary,
+  .subject-growth-comparison {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .subject-growth-comparison > div:last-child {grid-column:1/-1}
+  .subject-growth-comparison span,.subject-growth-comparison small {font-size:12px}
+  html[data-subject] [data-subject-view="records"] .subject-record-summary article {padding:10px 12px}
+}
+
+/* Chemistry history shares the subject comparison cards. */
+#recordsView .dashboard-main {
+  min-width:0;
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+  word-break:keep-all;
+}
+#recordsView .dashboard-heading {flex-wrap:wrap;gap:8px}
+#recordsView .dashboard-heading p {text-align:left}
+#recordsView .dashboard-period {font-size:12px}
+#recordsView .subject-growth-comparison > div {min-width:0;padding:12px}
+#recordsView .subject-growth-comparison strong {font-size:clamp(22px,2.45vw,30px);letter-spacing:-.035em}
+#recordsView .subject-growth-comparison [data-direction="up"] {color:#086345}
+#recordsView .subject-growth-comparison [data-direction="down"] {color:#9b351c}
+#recordsView .subject-growth-comparison [data-direction="none"] {font-size:18px}
+#recordsView #dashboardTrendRegion {
+  display:grid;
+  place-items:center;
+  min-height:120px;
+  height:auto;
+  padding:10px;
+  background:#f7f6ec;
+  color:#234638;
+}
+#dashboardTrendRegion .dashboard-chart {display:block;width:100%;height:auto;min-height:0}
+#dashboardTrendRegion .dashboard-grid-lines line {stroke:#b8c6ba;stroke-width:1;vector-effect:non-scaling-stroke}
+#dashboardTrendRegion .dashboard-trend-line {fill:none;stroke:#156249;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+#dashboardTrendRegion .dashboard-trend-dots circle {fill:#fffdf6;stroke:#12543f;stroke-width:3}
+#dashboardTrendRegion .dashboard-trend-dots circle:last-of-type {fill:#af4826;stroke:#fffdf6;stroke-width:2;r:6px}
+#dashboardTrendRegion .dashboard-chart text {
+  fill:#244739;
+  font-size:15px;
+  font-weight:750;
+  paint-order:stroke;
+  stroke:#f7f6ec;
+  stroke-width:3px;
+  stroke-linejoin:round;
+}
+#dashboardTrendRegion :is(.dashboard-empty-state,.dashboard-single-run) {font-size:14px;color:#41584a}
+#recordsView .dashboard-extra-grid :is(dt,dd),#recordsView .dashboard-mode-row :is(b,strong,span) {font-size:12px}
+#recordsView .dashboard-mode-track {background:#dfe5d7;height:8px}
+#recordsView .dashboard-mode-track i {background:#237258}
+@media(max-width:960px) {
+  #recordsView .learning-dashboard {grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:540px) {
+  #recordsView .dashboard-main {padding:12px}
+  #recordsView .dashboard-summary-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #recordsView .subject-growth-comparison > div {padding:10px}
+  #recordsView #dashboardTrendRegion {padding:5px}
+  #dashboardTrendRegion .dashboard-chart text {font-size:17px}
+}

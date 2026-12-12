@@ -166,8 +166,51 @@ function statusClass(status) {
   return "";
 }
 
+function renderGrowthComparison(sessions) {
+  const count = Math.min(7, Math.floor(sessions.length / 2));
+  const group = document.createElement("div");
+  group.className = "subject-growth-comparison";
+  const add = (name, value, detail, direction) => {
+    const card = document.createElement("div");
+    const label = document.createElement("span");
+    label.textContent = name;
+    const main = document.createElement("strong");
+    main.textContent = value;
+    if (direction) main.dataset.direction = direction;
+    const caption = document.createElement("small");
+    caption.textContent = detail;
+    card.append(label, main, caption);
+    group.append(card);
+  };
+  const rate = (name, rows) => {
+    const correct = rows.reduce((n, row) => n + row.correctAnswers, 0);
+    const total = rows.reduce((n, row) => n + row.totalQuestions, 0);
+    const value = total ? 100 * correct / total : null;
+    add(name, value == null ? "—" : value.toFixed(1) + "%", total ? numberText(total) + "문항 중 " + numberText(correct) + "개 정답" : "기록 대기 중");
+    return value;
+  };
+  const before = rate("이전 " + (count || 1) + "회", count ? sessions.slice(-2 * count, -count) : []);
+  const now = rate("최근 " + (count || 1) + "회", sessions.slice(-(count || 1)));
+  const change = count ? now - before : null;
+  add("정답률 변화", changeText(change), count ? "전체 문항 기준" : "2회부터 비교", directionOf(change));
+  const title = document.getElementById("subjectGrowthTitle");
+  title.parentElement.querySelector(".subject-growth-comparison")?.remove();
+  title.after(group);
+}
+
+function directionOf(value) {
+  return value == null ? "none" : value > 0 ? "up" : value < 0 ? "down" : "flat";
+}
+
+function changeText(value) {
+  if (value == null) return "—";
+  if (!value) return "0%p";
+  return (value > 0 ? "+" : "−") + (Math.abs(value) < 0.05 ? "0.05%p 미만" : Math.abs(value).toFixed(1) + "%p");
+}
+
 function renderSubjectTrend(region, sessions) {
   region.replaceChildren();
+  region.parentElement.querySelector(".subject-trend-caption")?.remove();
   const comparable = sessions.filter(session => session.accuracy != null);
   if (!comparable.length) {
     const empty = document.createElement("p");
@@ -176,10 +219,16 @@ function renderSubjectTrend(region, sessions) {
     region.append(empty);
     return;
   }
+  const caption = document.createElement("p");
+  caption.className = "subject-trend-caption";
+  caption.textContent = "최근 " + comparable.length + "회 정답률 · 과거 → 최신";
+  region.before(caption);
   comparable.forEach((session, index) => {
     const column = document.createElement("div");
+    column.classList.toggle("is-latest", index === comparable.length - 1);
+    column.title = session.title + " · " + session.correctAnswers + "/" + session.totalQuestions + "문항 정답";
     const bar = document.createElement("i");
-    bar.style.height = Math.max(5, Math.min(100, session.accuracy)) + "%";
+    bar.style.height = Math.max(0, Math.min(100, session.accuracy)) + "%";
     bar.setAttribute("aria-label", (index + 1) + "회차 정답률 " + percentText(session.accuracy));
     const label = document.createElement("span");
     label.textContent = percentText(session.accuracy);
@@ -218,7 +267,7 @@ function renderSubjectCategories(region, categories) {
     const track = document.createElement("div");
     track.className = "jar-category-track";
     const fill = document.createElement("i");
-    fill.style.width = Math.max(0, Math.min(100, category.accuracy ?? 0)) + "%";
+    fill.style.width = Math.max(0, Math.min(100, category.recentAccuracy ?? 0)) + "%";
     track.append(fill);
     progress.append(recent, track);
     const status = document.createElement("b");
@@ -243,15 +292,19 @@ function renderRecords() {
   setText("subjectAccuracy", percentText(analytics.totals.accuracy));
   setText("subjectBestCombo", numberText(analytics.totals.maxCombo));
   setText("subjectNextGoal", analytics.nextGoal);
-  const change = analytics.growth.accuracyChange;
-  setText("subjectAccuracyChange", change == null ? "첫 기록 후 비교 가능" : (change > 0 ? "+" : "") + change + "%");
+  const comparable = analytics.sessions.filter(row => row.accuracy != null && row.totalQuestions > 0 && Number.isFinite(row.correctAnswers))
+    .map(row => ({ ...row, accuracy: 100 * row.correctAnswers / row.totalQuestions }));
+  renderGrowthComparison(comparable);
+  const change = comparable.length < 2 ? null : comparable.at(-1).accuracy - comparable.at(-2).accuracy;
+  setText("subjectAccuracyChange", change == null ? "2회부터 비교" : changeText(change));
+  document.getElementById("subjectAccuracyChange").dataset.direction = directionOf(change);
   setText("subjectPersonalBest", percentText(analytics.growth.personalBest));
   const bestNotice = analytics.growth.latestIsPersonalBest
     ? "개인 최고 정답률 갱신!"
     : analytics.growth.latestAccuracy == null ? "기록을 쌓아 보세요" : "다음 장독대에서 갱신 도전";
   setText("subjectBestNotice", bestNotice);
   document.getElementById("subjectBestNotice")?.closest("div")?.classList.toggle("is-personal-best", analytics.growth.latestIsPersonalBest);
-  renderSubjectTrend(document.getElementById("subjectRecordTrend"), analytics.recentSessions);
+  renderSubjectTrend(document.getElementById("subjectRecordTrend"), comparable.slice(-7));
   renderSubjectCategories(document.getElementById("subjectCategoryList"), analytics.categories);
 
   const list = document.getElementById("subjectRecordList");

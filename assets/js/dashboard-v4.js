@@ -59,6 +59,48 @@ export function dashboardMetrics(data, modes = TRAINING_MODES) {
   };
 }
 
+function renderGrowthComparison(sessions, title) {
+  const count = Math.min(7, Math.floor(sessions.length / 2));
+  const group = document.createElement("div");
+  group.className = "subject-growth-comparison";
+  const add = (name, value, detail, direction) => {
+    const card = document.createElement("div");
+    const label = document.createElement("span");
+    label.textContent = name;
+    const main = document.createElement("strong");
+    main.textContent = value;
+    if (direction) main.dataset.direction = direction;
+    const caption = document.createElement("small");
+    caption.textContent = detail;
+    card.append(label, main, caption);
+    group.append(card);
+  };
+  const rate = (name, rows) => {
+    const correct = rows.reduce((n, row) => n + row.correctAnswers, 0);
+    const total = rows.reduce((n, row) => n + row.totalQuestions, 0);
+    const value = total ? 100 * correct / total : null;
+    add(name, value == null ? "—" : value.toFixed(1) + "%", total ? number(total) + "문항 중 " + number(correct) + "개 정답" : "기록 대기 중");
+    return value;
+  };
+  const before = rate("이전 " + (count || 1) + "회", count ? sessions.slice(-2 * count, -count) : []);
+  const now = rate("최근 " + (count || 1) + "회", sessions.slice(-(count || 1)));
+  const change = count ? now - before : null;
+  add("정답률 변화", changeText(change), count ? "전체 문항 기준" : "2회부터 비교", directionOf(change));
+  if (!title) return;
+  title.parentElement.querySelector(".subject-growth-comparison")?.remove();
+  title.after(group);
+}
+
+function directionOf(value) {
+  return value == null ? "none" : value > 0 ? "up" : value < 0 ? "down" : "flat";
+}
+
+function changeText(value) {
+  if (value == null) return "—";
+  if (!value) return "0%p";
+  return (value > 0 ? "+" : "−") + (Math.abs(value) < 0.05 ? "0.05%p 미만" : Math.abs(value).toFixed(1) + "%p");
+}
+
 function replaceTrend(region, runs) {
   region.replaceChildren();
   const comparableRuns = runs.filter(run => run.accuracy != null);
@@ -85,12 +127,10 @@ function replaceTrend(region, runs) {
 
   const ordered = [...comparableRuns];
   const scores = ordered.map(run => Number(run.accuracy));
-  const minimum = Math.min(...scores);
-  const maximum = Math.max(...scores);
-  const range = Math.max(1, maximum - minimum);
+  const maximum = 100, range = 100;
   const width = 480;
-  const height = 170;
-  const padding = { top: 20, right: 22, bottom: 28, left: 28 };
+  const height = 212;
+  const padding = { top: 31, right: 30, bottom: 37, left: 66 };
   const chartWidth = width - padding.left - padding.right;
   const chartHeight = height - padding.top - padding.bottom;
   const pointFor = (score, index) => ({
@@ -136,6 +176,21 @@ function replaceTrend(region, runs) {
   const end = svg("text", { x: width - padding.right, y: height - 8, "text-anchor": "end" });
   end.textContent = "최근";
   labels.append(start, end);
+  for (const mark of [0, 50, 100]) {
+    const tick = svg("text", {x: padding.left - 11, y: pointFor(mark, 0).y + 5, "text-anchor": "end"});
+    tick.textContent = mark + "%";
+    labels.append(tick);
+  }
+  points.forEach(({x,y}, index) => {
+    const label = svg("text", {x, y: y - 13, "text-anchor": "middle"});
+    label.textContent = percent(scores[index]);
+    labels.append(label);
+    const info = svg("title");
+    const session = ordered[index];
+    info.textContent = formatPlayedAt(session.playDate) + " · " + session.correctAnswers + "/" + session.totalQuestions + "문항 정답";
+    dots.children[index].append(info);
+  });
+  chart.setAttribute("aria-label", "이전부터 최근 순서로 정답률 " + scores.map(percent).join(", "));
   chart.append(labels);
   region.append(chart);
 }
@@ -177,9 +232,9 @@ function renderModeBars(root, categories) {
     recent.append(recentLabel, recentValue);
     const track = document.createElement("div");
     track.className = "jar-category-track";
-    track.setAttribute("aria-label", category.category + " 정답률 " + percent(category.accuracy));
+    track.setAttribute("aria-label", category.category + " 최근 정답률 " + percent(category.recentAccuracy));
     const fill = document.createElement("i");
-    fill.style.width = Math.max(0, Math.min(100, category.accuracy ?? 0)) + "%";
+    fill.style.width = Math.max(0, Math.min(100, category.recentAccuracy ?? 0)) + "%";
     track.append(fill);
     progress.append(recent, track);
 
@@ -204,8 +259,13 @@ export function renderDashboard(storage, root = document) {
   setText("#dashboardAccuracy", percent(metrics.accuracy));
   setText("#dashboardBestCombo", number(metrics.bestCombo));
   setText("#dashboardGoalText", metrics.analytics.nextGoal);
-  const change = metrics.analytics.growth.accuracyChange;
-  setText("#dashboardAccuracyChange", change == null ? "첫 기록 후 비교 가능" : (change > 0 ? "+" : "") + change + "%");
+  const comparable = metrics.analytics.sessions
+    .filter(row => row.accuracy != null && row.totalQuestions > 0 && Number.isFinite(row.correctAnswers))
+    .map(row => ({ ...row, accuracy: 100 * row.correctAnswers / row.totalQuestions }));
+  renderGrowthComparison(comparable, root.querySelector("#dashboardSection .dashboard-heading"));
+  const change = comparable.length < 2 ? null : comparable.at(-1).accuracy - comparable.at(-2).accuracy;
+  setText("#dashboardAccuracyChange", change == null ? "2회부터 비교" : changeText(change));
+  setText("#dashboardSection .dashboard-period", comparable.length ? "추이 · 최근 " + Math.min(7, comparable.length) + "회" : "기록 대기 중");
   setText("#dashboardPersonalBest", percent(metrics.analytics.growth.personalBest));
   const bestNotice = metrics.analytics.growth.latestIsPersonalBest
     ? "개인 최고 정답률 갱신!"
@@ -215,7 +275,7 @@ export function renderDashboard(storage, root = document) {
   notice?.classList.toggle("is-personal-best", metrics.analytics.growth.latestIsPersonalBest);
 
   const trendRegion = root.querySelector("#dashboardTrendRegion");
-  if (trendRegion) replaceTrend(trendRegion, metrics.recentRuns);
+  if (trendRegion) replaceTrend(trendRegion, comparable.slice(-7));
 
   const bars = root.querySelector("#dashboardModeBars");
   if (bars) renderModeBars(bars, metrics.analytics.categories);
