@@ -47,16 +47,22 @@ try {
       if (subject === "chemistry") {
         await page.waitForFunction(() => document.documentElement.dataset.lobbyRouterReady === "true");
         assert(await page.locator("#trainingGrid .training-card").count() > 0, `${name}: chemistry jars missing`);
-        assert(await page.locator('a[href="../../"]').count() > 0, `${name}: chemistry portal return missing`);
       } else {
         assert(await page.locator("#subjectShell h1").textContent(), `${name}: ${subject} shell missing`);
-        assert(await page.locator(".portal-return").getAttribute("href"), `${name}: ${subject} portal return missing`);
       }
+      const portal = page.locator('[data-subject-toolbar="top"] a.science-portal-link');
+      const href = await portal.getAttribute("href");
+      assert(href && new URL(href, page.url()).href === new URL("./", baseUrl + "/").href,
+        `${name}: ${subject} portal return missing or incorrect`);
     }
 
     await page.goto(`${baseUrl}/?view=records`, { waitUntil: "networkidle" });
     assert(new URL(page.url()).pathname.endsWith("/subjects/chemistry/"), `${name}: legacy route did not reach chemistry`);
     assert(new URL(page.url()).searchParams.get("view") === "records", `${name}: legacy view was lost`);
+    const comparison = page.locator("#dashboardSection .subject-growth-comparison");
+    assert(await comparison.isVisible(), `${name}: missing growth comparison`);
+    assert(await comparison.locator("strong").count() === 3, `${name}: missing growth metrics`);
+    assert(await comparison.getByText("2회부터 비교").isVisible(), `${name}: empty comparison needs two runs`);
     assert(errors.length === 0, `${name}: ${errors.join(" | ")}`);
     await context.close();
   }

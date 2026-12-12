@@ -202,3 +202,10 @@ html[data-subject] [data-subject-view="records"] .subject-record-growth {
   #recordsView #dashboardTrendRegion {padding:5px}
   #dashboardTrendRegion .dashboard-chart text {font-size:17px}
 }
+
+@media (min-width:701px) {
+  html[data-subject] #recordsView .dashboard-summary-grid {
+    grid-template-columns:repeat(5,minmax(0,1fr));
+  }
+  #recordsView .dashboard-summary-grid .dashboard-stat {min-width:0;padding:10px}
+}
