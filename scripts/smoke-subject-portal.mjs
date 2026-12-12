@@ -47,11 +47,11 @@ try {
       if (subject === "chemistry") {
         await page.waitForFunction(() => document.documentElement.dataset.lobbyRouterReady === "true");
         assert(await page.locator("#trainingGrid .training-card").count() > 0, `${name}: chemistry jars missing`);
-        assert(await page.locator('a[href="../../"]').count() > 0, `${name}: chemistry portal return missing`);
       } else {
         assert(await page.locator("#subjectShell h1").textContent(), `${name}: ${subject} shell missing`);
-        assert(await page.locator(".portal-return").getAttribute("href"), `${name}: ${subject} portal return missing`);
       }
+      const portalHref = await page.locator("a.science-portal-link").evaluate(link => link.href);
+      assert(portalHref === new URL(baseUrl + "/").href, `${name}: ${subject} portal return points to ${portalHref}`);
     }
 
     await page.goto(`${baseUrl}/?view=records`, { waitUntil: "networkidle" });

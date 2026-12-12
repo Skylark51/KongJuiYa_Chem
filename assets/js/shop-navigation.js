@@ -4,10 +4,10 @@ import { CosmeticSystem, COSMETIC_STORAGE_KEY } from "./cosmetic-system.js";
 import { SHOP_CATEGORIES, SHOP_ITEMS, SHOP_ITEM_MAP } from "../../data/shop-catalog.js";
 
 const META = Object.freeze({
-  tool: ["KONGJUI TOOLS", "물을 붓는 도구를 선택합니다.", "器"],
-  outfit: ["KONGJUI OUTFITS", "콩쥐가 입을 옷을 선택합니다.", "衣"],
-  toad: ["TOAD SKINS", "구멍을 막을 두꺼비를 선택합니다.", "蛙"],
-  jar: ["JAR SKINS", "물을 채울 장독대를 선택합니다.", "甕"]
+  tool: ["KONGJUI TOOLS", "물을 뜰 바가지를 골라 보세요.", "器"],
+  outfit: ["KONGJUI OUTFITS", "옷장에서 먼저 입어볼 수 있어요.", "衣"],
+  toad: ["TOAD SKINS", "독 밑을 든든히 지켜 줄 두꺼비를 고르세요.", "蛙"],
+  jar: ["JAR SKINS", "마당에 놓을 독을 골라 보세요.", "甕"]
 });
 
 const SWATCHES = Object.freeze({
@@ -65,9 +65,10 @@ const TOAD_ART = Object.freeze({
   "star-night": `assets/그림/게임-장면/두꺼비/스킨/별밤.png?v=${TOAD_ASSET_VERSION}`
 });
 
-const storage = new GameStorage();
+// Settings and shop transactions must share the same in-memory save.
+export const storage = new GameStorage();
 const cosmetics = new CosmeticSystem(storage);
-const bgm = mountHistoricalBgm({ initialVolume: storage.data.settings?.volume ?? 0.5 });
+export const bgm = mountHistoricalBgm({ initialVolume: storage.data.settings?.volume ?? 0.5 });
 const byId = id => document.getElementById(id);
 const formatNumber = value => Math.max(0, Math.floor(Number(value) || 0)).toLocaleString("ko-KR");
 const rootUrl = `${location.pathname}${location.search}`;
@@ -303,7 +304,7 @@ function actionFor(item) {
   const card = cosmetics.card(item.id);
   if (card.equipped) return ["장착 중", true, true];
   if (card.owned) return ["장착", false, true];
-  return [card.affordable ? "구매" : "콩 부족", !card.affordable, false];
+  return [card.affordable ? "구매" : formatNumber(item.price - cosmetics.beans()) + "개 부족", !card.affordable, false];
 }
 
 function currentWardrobeItem() {
@@ -343,7 +344,7 @@ function renderWardrobeOptions() {
   underlayer.classList.toggle("is-selected", (previewOutfitId || "outfit_underlayer") === "outfit_underlayer");
   underlayer.classList.toggle("is-equipped", cosmetics.isEquipped("outfit_underlayer"));
   underlayer.setAttribute("aria-pressed", String((previewOutfitId || "outfit_underlayer") === "outfit_underlayer"));
-  underlayer.innerHTML = "<span>기본</span><strong>Underlayer</strong>";
+  underlayer.innerHTML = "<span>보유</span><strong>기본 차림</strong>";
   underlayer.addEventListener("click", () => {
     previewOutfitId = "outfit_underlayer";
     renderWardrobe();
@@ -366,7 +367,10 @@ function renderWardrobeOptions() {
     return button;
   });
 
+  const focusOption = options.contains(document.activeElement);
   options.replaceChildren(underlayer, ...outfitButtons);
+  if (focusOption) options.querySelector('[aria-pressed="true"]')?.focus();
+
 }
 
 function renderWardrobe() {
@@ -384,9 +388,9 @@ function renderWardrobe() {
   } else {
     const card = cosmetics.card(selected.id);
     title.textContent = selected.title;
-    detail.textContent = card.owned
-      ? "입어보기 중입니다. 장착하면 다른 화면에도 이 의상이 적용됩니다."
-      : "입어보기는 가능합니다. 실제 장착은 상점에서 구매한 뒤 할 수 있습니다.";
+    detail.textContent = card.equipped ? "지금 입고 있는 옷이에요."
+      : card.owned ? "장착하면 다음 퀴즈에서 이 옷을 입어요."
+      : "상점에서 콩 " + formatNumber(selected.price) + "개로 구매할 수 있어요.";
     if (card.equipped) {
       equipButton.textContent = "현재 장착 중";
       equipButton.disabled = true;
@@ -409,6 +413,8 @@ function openWardrobe(item = null, trigger = null) {
   previewOutfitId = item?.category === "outfit" ? item.id : (cosmetics.equipped("outfit") || "outfit_underlayer");
   renderWardrobe();
   if (!dialog.open) dialog.showModal();
+  byId("outfitWardrobeOptions").querySelector('[aria-pressed="true"]')
+    ?.scrollIntoView({ block: "nearest", inline: "center" });
 }
 
 function equipWardrobeSelection() {
@@ -421,7 +427,7 @@ function equipWardrobeSelection() {
   }
 
   const result = cosmetics.equip(item.id);
-  if (result.ok) showStatus(`${item.title}을(를) 장착했습니다.`, "success");
+  if (result.ok) showStatus(`${item.title} 장착 완료`, "success");
   else showStatus("의상을 장착하지 못했습니다.", "error");
 
   updateWallet();
@@ -494,6 +500,7 @@ function createProductCard(item) {
   card.dataset.category = item.category;
   card.dataset.itemId = item.id;
   card.classList.toggle("is-equipped", cardData.equipped);
+  card.tabIndex = -1;
   card.title = item.description;
   applySwatch(card, item);
 
@@ -525,7 +532,11 @@ function createProductCard(item) {
   actionButton.textContent = label;
   actionButton.disabled = disabled;
   actionButton.classList.toggle("is-owned", isOwned);
-  actionButton.addEventListener("click", () => purchaseOrEquip(item));
+  actionButton.setAttribute("aria-label", item.title + " " + label);
+  actionButton.addEventListener("click", () => {
+    if (cardData.owned) purchaseOrEquip(item);
+    else reviewPurchase(item);
+  });
 
   const actions = document.createElement("div");
   actions.className = "shop-item-actions";
@@ -563,12 +574,14 @@ function renderProducts() {
 }
 
 function showHome() {
+  const previous = activeCategory;
   activeCategory = null;
   byId("shopHomeView").hidden = false;
   byId("shopCategoryView").hidden = true;
   byId("openOutfitWardrobe").hidden = true;
   byId("shopGrid").removeAttribute("data-category");
   renderHub();
+  if (previous) byId("shopCategories").querySelector('[data-category="' + previous + '"]')?.focus();
 }
 
 function showCategory(categoryId) {
@@ -577,6 +590,8 @@ function showCategory(categoryId) {
   byId("shopHomeView").hidden = true;
   byId("shopCategoryView").hidden = false;
   renderProducts();
+  byId("shopGrid").scrollTop = 0;
+  byId("categoryTitle").focus({ preventScroll: true });
 }
 
 function openCategory(categoryId, push = false) {
@@ -586,8 +601,27 @@ function openCategory(categoryId, push = false) {
 }
 
 function route() {
-  const categoryId = decodeURIComponent(location.hash.slice(1));
+  const categoryId = location.hash.slice(1);
   categoryFor(categoryId) ? showCategory(categoryId) : showHome();
+}
+
+function reviewPurchase(item) {
+  const dialog = byId("shopPurchase");
+  const balance = cosmetics.beans();
+  if (dialog.open || balance < item.price || cosmetics.owns(item.id)) return;
+  byId("purchaseTitle").textContent = item.title + " 구매";
+  byId("purchaseInfo").textContent = "콩 " + formatNumber(item.price) + "개를 쓰고 바로 장착할까요?";
+  byId("purchaseBalance").textContent = "보유 " + formatNumber(balance) + "개  →  구매 후 " + formatNumber(balance - item.price) + "개";
+  dialog.returnValue = "cancel";
+  dialog.addEventListener("close", () => {
+    if (dialog.returnValue !== "buy") return;
+    if (balance !== cosmetics.beans() || cosmetics.owns(item.id) || activeCategory !== item.category) {
+      showStatus("보유 내역이 바뀌었어요. 다시 확인해 주세요.");
+      return;
+    }
+    purchaseOrEquip(item);
+  }, { once: true });
+  dialog.showModal();
 }
 
 function purchaseOrEquip(item) {
@@ -597,7 +631,7 @@ function purchaseOrEquip(item) {
   if (result.ok) {
     showStatus(
       before.owned
-        ? `${item.title}을(를) 장착했습니다.`
+        ? `${item.title} 장착 완료`
         : `${item.title} 구매 완료. 바로 장착했습니다.`,
       "success"
     );
@@ -615,7 +649,10 @@ function purchaseOrEquip(item) {
   if (item.category === "outfit") previewOutfitId = item.id;
   updateWallet();
   renderHub();
-  if (activeCategory) renderProducts();
+  if (activeCategory) {
+    renderProducts();
+    byId("shopGrid").querySelector('[data-item-id="' + item.id + '"]')?.focus({ preventScroll: true });
+  }
   if (byId("outfitWardrobeDialog").open) renderWardrobe();
 }
 
@@ -631,7 +668,7 @@ function syncExternalChanges(event) {
 }
 
 function init() {
-  const initialCategory = decodeURIComponent(location.hash.slice(1));
+  const initialCategory = location.hash.slice(1);
   const wardrobeDialog = byId("outfitWardrobeDialog");
 
   byId("shopBackButton").addEventListener("click", () => history.back());
@@ -642,10 +679,21 @@ function init() {
     renderWardrobe();
   });
   wardrobeDialog.addEventListener("close", () => {
-    wardrobeReturnFocus?.focus?.();
+    if (wardrobeReturnFocus?.isConnected) wardrobeReturnFocus.focus();
+    else byId("openOutfitWardrobe").focus();
     wardrobeReturnFocus = null;
   });
-  addEventListener("popstate", route);
+  addEventListener("popstate", () => {
+    for (const dialog of document.querySelectorAll("dialog[open]")) dialog.close("cancel");
+    route();
+  });
+  addEventListener("keydown", event => {
+    if (event.defaultPrevented || event.repeat || document.querySelector("dialog[open]")) return;
+    if (event.key === "Escape" && activeCategory) {
+      event.preventDefault();
+      history.back();
+    }
+  });
   addEventListener("storage", syncExternalChanges);
 
   updateWallet();

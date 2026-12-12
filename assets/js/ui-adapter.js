@@ -28,8 +28,16 @@ export class UIAdapter {
     });
     engine.on("question:changed", () => this.render());
     engine.on("answer:correct", detail => this.feedback(`✓ 정답! 물 +${Math.round(detail.waterGain)}% · 점수 +${detail.scoreGain}`, "correct"));
-    engine.on("answer:wrong", detail => this.feedback(`✕ 오답 · 물 -${Math.round(detail.waterPenalty)}%`, "wrong"));
-    engine.on("answer:timeout", detail => this.feedback(`⌛ 시간 초과 · 물 -${Math.round(detail.waterPenalty)}%`, "wrong"));
+    const missed = (label, { question, waterPenalty }) => {
+      // Keep a short correction visible while the next question loads.
+      const choice = question?.choices?.find(item => item?.key != null && String(item.key) === String(question.correctChoice));
+      const answer = choice?.value ?? choice?.label ?? question?.answer ?? question?.answers?.[0];
+      const correction = ["number", "string"].includes(typeof answer) && String(answer).length <= 12
+        ? " · 정답 " + answer : "";
+      this.feedback("직전 문제 " + label + correction + " · 물 -" + Math.round(waterPenalty) + "%", "wrong");
+    };
+    engine.on("answer:wrong", detail => missed("오답", detail));
+    engine.on("answer:timeout", detail => missed("시간 초과", detail));
     engine.on("training:clear", detail => this.feedback(`${this.trainingLabel(detail.training.title)} 장독대 채우기 완료!`, "correct"));
     engine.on("game:over", detail => this.showResult("게임 오버", detail.state));
     engine.on("game:complete", detail => this.showResult("이번 장독대 플레이 완료", detail.state));
@@ -69,10 +77,14 @@ export class UIAdapter {
     const input = this.$("answerInput");
     if (!input) return;
     input.value = "";
-    if (!input.hidden) input.focus();
+    if (!input.hidden && this.document.documentElement?.dataset.deviceLayout !== "mobile") input.focus({ preventScroll: true });
   }
 
   chooseShortcut(key) {
+    if (this.engine.question?.choicePresentation === "left_right") {
+      if (key === "ArrowLeft") key = "1";
+      if (key === "ArrowRight") key = "2";
+    }
     const choice = this.currentInput.choices.find(item => item.key === String(key));
     if (!choice || this.engine.state.status !== "running" || this.engine.state.feedbackPending) return false;
     this.handlers.submit?.(choice.key);
@@ -86,7 +98,8 @@ export class UIAdapter {
     this.text("waterValue", Math.round(state.water));
     this.text("comboValue", state.combo);
     this.text("scoreValue", Math.round(state.score));
-    this.text("correctInStage", state.correctInStage);
+    const completed = state.totalQuestions ?? state.correctInStage;
+    this.text("correctInStage", completed);
     this.text("categoryLabel", `${training?.category || "화학"} · ${this.trainingLabel(training?.title)} 장독대 채우기`);
     this.text("stageDescription", training?.description || "");
     if (this.renderedQuestion !== question) {
@@ -99,17 +112,24 @@ export class UIAdapter {
     this.text("timeText", `${state.questionTimeRemaining.toFixed(1)}초`);
     this.text("timerBadge", `${Math.ceil(state.questionTimeRemaining)}초`);
     this.width("timeBar", this.engine.timeLimit() ? state.questionTimeRemaining / this.engine.timeLimit() * 100 : 0);
-    this.width("stageProgress", state.correctInStage / state.correctAnswersPerStage * 100);
+    this.width("stageProgress", completed / state.correctAnswersPerStage * 100);
+    const app = this.$("ui-gameApp");
+    const urgent = state.questionTimeRemaining <= 5 && !state.feedbackPending;
+    if (app && app.hasAttribute("data-urgent") !== urgent) app.toggleAttribute("data-urgent", urgent);
     const visual = this.$("visualStage");
     visual?.classList.toggle("warning", state.water <= 50);
     visual?.classList.toggle("critical", state.water <= 25);
     const disabled = state.status !== "running" || state.feedbackPending;
-    if (this.$("answerInput")) this.$("answerInput").disabled = disabled;
-    if (this.$("submitButton")) this.$("submitButton").disabled = disabled;
-    this.choiceBox?.querySelectorAll("button").forEach(button => { button.disabled = disabled; });
+    if (disabled !== this.inputDisabled) {
+      this.inputDisabled = disabled;
+      if (this.$("answerInput")) this.$("answerInput").disabled = disabled;
+      if (this.$("submitButton")) this.$("submitButton").disabled = disabled;
+      this.choiceBox?.querySelectorAll("button").forEach(button => { button.disabled = disabled; });
+    }
   }
 
   renderInput(question) {
+    this.inputDisabled = null;
     this.currentInput = getInputDescriptor(question);
     if (!this.choiceBox) {
       this.choiceBox = this.document.createElement("div");
@@ -141,6 +161,8 @@ export class UIAdapter {
       const button = this.document.createElement("button");
       button.type = "button";
       button.dataset.choiceKey = choice.key;
+      button.setAttribute("aria-keyshortcuts", question?.choicePresentation === "left_right"
+        ? choice.key + (choice.key === "1" ? " ArrowLeft" : " ArrowRight") : choice.key);
       button.setAttribute("aria-label", `${choice.key}번 ${choice.label}`);
       button.textContent = `${choice.key}. ${choice.label}`;
       button.addEventListener("click", () => this.handlers.submit?.(choice.key));

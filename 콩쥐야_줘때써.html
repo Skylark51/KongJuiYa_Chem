@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#070b0f">
+  <meta name="theme-color" content="#193e35">
   <meta name="description" content="콩쥐야 줘때써 - 화학편 · 구멍 난 장독대를 막는 두꺼비와 함께 화학 문제를 풀어 물을 채우세요.">
   <meta property="og:title" content="콩쥐야 줘때써 - 화학편">
   <meta name="twitter:title" content="콩쥐야 줘때써 - 화학편">
@@ -11,14 +11,14 @@
   <title>콩쥐야 줘때써 - 화학편</title>
   <link rel="stylesheet" href="assets/css/game-runtime-base.css?v=20260812-runtime-modules1">
   <link id="layered-scene-animation-runtime" rel="stylesheet" href="assets/css/game-asset-animation.css?v=20260818-fixed-scene-frame1">
-  <link rel="stylesheet" href="assets/css/game-runtime-features.css?v=20260813-desktop-scene1">
+  <link rel="stylesheet" href="assets/css/game-runtime-features.css?v=hanji-play1">
 
 </head>
 <body class="jar-game-page">
   <a class="skip-link" href="#questionText">문제로 바로가기</a>
   <main id="ui-gameApp" class="jar-game-shell" data-scene-state="loading">
     <header class="jar-game-header">
-      <button id="ui-homeButton" class="header-button header-home" type="button" aria-label="장독대 고르기로 돌아가기"><span aria-hidden="true">×</span></button>
+      <button id="ui-homeButton" title="장독대 고르기" class="header-button header-home" type="button" aria-label="장독대 고르기로 돌아가기"><span aria-hidden="true">×</span></button>
       <div class="header-title">
         <small id="ui-trainingCategory">화학 장독대</small>
         <strong id="ui-trainingName">원자 번호 장독대 채우기</strong>
@@ -26,9 +26,9 @@
       </div>
       <div class="header-status">
         <span id="ui-difficultyLabel" class="difficulty-badge">보통</span>
-        <button id="ui-focusButton" class="header-button header-focus" type="button" aria-pressed="false" aria-label="문제 화면 확대"></button>
-        <button id="ui-fullscreenButton" class="header-button header-fullscreen" type="button" aria-pressed="false" aria-label="전체 화면으로 보기"><span aria-hidden="true">⛶</span></button>
-        <button id="ui-pauseButton" class="header-button" type="button" aria-pressed="false" aria-label="게임 일시정지">Ⅱ</button>
+        <button id="ui-focusButton" title="문제 크기 전환" class="header-button header-focus" type="button" aria-pressed="false" aria-label="문제 화면 확대"></button>
+        <button id="ui-fullscreenButton" title="전체 화면 전환" class="header-button header-fullscreen" type="button" aria-pressed="false" aria-label="전체 화면으로 보기"><span aria-hidden="true">⛶</span></button>
+        <button id="ui-pauseButton" title="일시정지 / 계속 풀기 (Esc)" aria-keyshortcuts="Escape" class="header-button" type="button" aria-pressed="false" aria-label="게임 일시정지">Ⅱ</button>
       </div>
       <a class="sr-only" href="subjects/chemistry/?view=home" data-game-title>콩쥐야 줘때써 - 화학편</a>
     </header>
@@ -50,7 +50,7 @@
                   <div class="question-progress-line"><span>문제 <b id="ui-questionCount">1</b> / 10</span><div class="track"><div id="stageProgress" class="fill"></div></div><strong class="desktop-timer" aria-hidden="true"><span id="timeText">15.0초</span></strong></div>
                   <div class="question-meta"><p id="categoryLabel">원자 구조 · 원자 번호 장독대 채우기</p><span id="ui-questionType" class="question-type">직접 입력</span></div>
                 </div>
-                <h1 id="questionText" tabindex="-1">문제를 준비하고 있습니다.</h1>
+                <h1 aria-live="polite" aria-atomic="true" id="questionText" tabindex="-1">문제를 준비하고 있습니다.</h1>
                 <div class="track timer-track" aria-hidden="true"><div id="timeBar" class="fill"></div></div>
               </section>
             </section>
@@ -65,7 +65,6 @@
             </section>
           </div>
 
-          <div id="ui-pausedCurtain" class="paused-curtain" aria-live="assertive"><strong>잠시 멈춤</strong><span>계속하기를 누르면 다시 시작합니다.</span></div>
         </div>
       </section>
 
@@ -73,11 +72,11 @@
         <section class="fever-panel" aria-label="피버 게이지">
           <div class="fever-copy"><span id="feverLabel">FEVER 준비</span><strong id="feverMultiplier">×1</strong></div>
           <div id="feverGauge" class="fever-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="feverFill"></i></div>
-          <small id="feverTimer" aria-live="polite">연속 정답으로 피버를 충전하세요.</small>
+          <small id="feverTimer">연속 정답으로 피버를 충전하세요.</small>
         </section>
 
         <section class="question-card question-answer-card">
-          <form id="ui-answerForm" class="answer-form" novalidate><label class="sr-only" for="answerInput">정답 입력</label><div class="answer-row"><input id="answerInput" type="text" autocomplete="off" inputmode="text" placeholder="정답을 입력하세요" aria-describedby="feedback"><button id="submitButton" class="submit-button" type="submit">물 붓기</button></div></form>
+          <form id="ui-answerForm" class="answer-form" novalidate><label class="sr-only" for="answerInput">정답 입력</label><div class="answer-row"><input id="answerInput" type="text" autocomplete="off" enterkeyhint="done" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="정답을 입력하세요" aria-describedby="feedback"><button id="submitButton" class="submit-button" type="submit">물 붓기</button></div></form>
           <div id="feedback" class="feedback" role="status" aria-live="polite">정답을 맞히면 장독대에 물을 채웁니다.</div>
           <section id="ui-mobileInputDock" class="mobile-input-dock" aria-label="모바일 정답 입력 도구" hidden></section>
         </section>
@@ -90,12 +89,13 @@
       </aside>
     </section>
 
+    <div id="ui-pausedCurtain" class="paused-curtain" aria-live="assertive"><strong>잠시 멈춤</strong><button id="resumePlay" type="button" hidden>계속 풀기</button></div>
     <section id="startOverlay" class="hidden" aria-hidden="true"><button id="startButton" type="button">시작</button></section>
     <section id="resultPanel" class="result-panel hidden" role="dialog" aria-modal="true" aria-live="assertive" aria-labelledby="resultTitle"></section>
     <div id="ui-accessibleStatus" class="sr-only" aria-live="assertive"></div>
   </main>
 
-  <dialog id="exitDialog" class="modal-card" aria-labelledby="exitTitle"><form method="dialog"><p class="eyebrow">PAUSED</p><h2 id="exitTitle">장독대 채우기를 멈출까요?</h2><p>진행 상태는 브라우저에 저장됩니다.</p><div class="dialog-actions"><button id="continueButton" class="primary-button" value="cancel">계속하기</button><button id="confirmHomeButton" class="danger-button" value="home">장독대 고르기로</button></div></form></dialog>
+  <dialog id="exitDialog" class="modal-card" aria-labelledby="exitTitle"><form method="dialog"><p class="eyebrow">잠시 멈춤</p><h2 id="exitTitle">장독대 채우기를 멈출까요?</h2><p>이 기기에 저장되어 다음에 이어서 풀 수 있어요.</p><div class="dialog-actions"><button id="continueButton" class="primary-button" value="cancel">계속하기</button><button id="confirmHomeButton" class="danger-button" value="home">장독대 고르기로</button></div></form></dialog>
   <dialog id="adDialog" class="modal-card ad-dialog" aria-label="광고"><form method="dialog"><div class="ad-slot" aria-label="광고 자리"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7275002640073391" crossorigin="anonymous"></script></div><div class="dialog-actions"><button class="primary-button" value="close">결과 확인</button></div></form></dialog>
   <script type="module" src="assets/js/game-page.js?v=20260817-scene-assets-cleanup1"></script>
   <script type="module" src="assets/js/chemistry-desktop-quiz-layout.js?v=20260817-chem-desktop-split1"></script>

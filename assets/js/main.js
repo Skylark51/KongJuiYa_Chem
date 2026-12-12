@@ -211,6 +211,7 @@ game.on("answer:wrong", detail => {
   saveCurrentRun();
 });
 game.on("game:pause", () => {
+  ui.render();
   if (frameRequestId) cancelAnimationFrame(frameRequestId);
   frameRequestId = 0;
   saveCurrentRun();
@@ -254,6 +255,7 @@ document.addEventListener("visibilitychange", () => {
   else scheduleFrame();
 });
 document.addEventListener("keydown", event => {
+  if (event.repeat || event.isComposing || event.defaultPrevented || document.querySelector("dialog[open]")) return;
   if (!event.ctrlKey && !event.altKey && !event.metaKey && ui.chooseShortcut(event.key)) {
     event.preventDefault();
     return;

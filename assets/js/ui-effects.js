@@ -130,7 +130,23 @@ export async function initializeGamePage(api = globalThis.KongJuiYaGame) {
     }, Math.max(1700, Math.min(2800, detail.duration || 2200)));
   }
 
+  function focusAnswer() {
+    requestAnimationFrame(() => {
+      if (api.game.state.status !== "running" || document.querySelector("dialog[open]")) return;
+      if (document.documentElement.dataset.deviceLayout !== "desktop") return;
+      const target = byId("answerInput").hidden
+        ? byId("ui-choiceOptions")?.querySelector("button")
+        : byId("answerInput");
+      target?.focus({ preventScroll: true });
+    });
+  }
+
   function updatePauseButton(paused) {
+    app.toggleAttribute("data-quiz-paused", paused);
+    byId("resumePlay").hidden = !paused || app.classList.contains("is-opening-countdown");
+    byId("ui-pausedCurtain").setAttribute("aria-hidden", String(byId("resumePlay").hidden));
+    if (paused && !byId("resumePlay").hidden) byId("resumePlay").focus({ preventScroll: true });
+    if (!paused) focusAnswer();
     const button = byId("ui-pauseButton");
     button.textContent = paused ? "▶" : "Ⅱ";
     button.setAttribute("aria-pressed", String(paused));
@@ -202,6 +218,7 @@ export async function initializeGamePage(api = globalThis.KongJuiYaGame) {
   byId("ui-pauseButton").addEventListener("click", () => {
     if (!app.classList.contains("is-opening-countdown")) api.game.togglePause();
   });
+  byId("resumePlay").addEventListener("click", () => api.game.resume());
   byId("ui-homeButton").addEventListener("click", requestHome);
   byId("continueButton").addEventListener("click", () => {
     if (api.game.state.status === "paused") api.game.resume();
@@ -216,7 +233,7 @@ export async function initializeGamePage(api = globalThis.KongJuiYaGame) {
   });
 
   listen(removers, "keydown", event => {
-    if (event.key !== "Escape") return;
+    if (event.key !== "Escape" || event.isComposing || event.repeat || document.querySelector("dialog[open]")) return;
     event.preventDefault();
     if (app.classList.contains("is-opening-countdown")) return;
     if (api.game.state.status === "running") api.game.pause();
@@ -224,6 +241,8 @@ export async function initializeGamePage(api = globalThis.KongJuiYaGame) {
   }, document);
 
   listen(removers, "question:changed", event => {
+    byId("answerInput").value = "";
+    focusAnswer();
     const promptLength = String(event.detail?.question?.prompt || "").length;
     app.dataset.questionLength = promptLength > 74 ? "long" : promptLength > 32 ? "medium" : "short";
   });
